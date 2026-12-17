@@ -81,7 +81,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.0</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.1</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -94,7 +94,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
   <div id="dosList"></div>
   <details class="card"><summary><b>Comment ça marche</b></summary>
     <ol class="help">
-      <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises (diagonales depuis le coin A), et « Mettre à l'échelle » si un seul mur est mesuré. Touchez un mur (sur le croquis ou dans le tableau) pour le sélectionner : chaque mesure s'y range et l'appli passe au mur suivant.</li>
+      <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises : ajoutez une ou plusieurs diagonales entre les coins de votre choix (une seule suffit pour une pièce à 4 murs), et « Mettre à l'échelle » si un seul mur est mesuré. Touchez un mur (sur le croquis ou dans le tableau) pour le sélectionner : chaque mesure s'y range et l'appli passe au mur suivant.</li>
       <li>Le dernier mur peut être mesuré (contrôle de fermeture) ou laissé au calcul (trait orange).</li>
       <li><b>Assemblage</b> : déplacez les pièces au doigt ; avec « Aimant », elles se collent toutes seules à la pièce voisine (épaisseur de cloison respectée). Les portes d'une pièce apparaissent aussi sur la pièce voisine. Pour un placement précis : « Accoler » : touchez le mur de la pièce à placer, puis le mur de la pièce voisine. L'épaisseur de cloison est respectée, et vous pouvez choisir l'épaisseur de ce mur précis (ex. 20 cm pour un mur porteur) dans le panneau qui s'affiche.</li>
       <li><b>Surfaces</b> : choisissez le type de local de chaque pièce : l'appli sait alors si elle compte en Carrez, en habitable (Boutin), au DPE et en surface de plancher. Les déductions (rampant sous 1,80 m, trémie, zone basse, gaine) se dessinent sur le croquis. Pour un rampant, mesurez la hauteur du mur bas, la longueur du rampant et la hauteur sous plafond : la ligne des 1,80 m est calculée.</li>
@@ -134,7 +134,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <h3>Portes et fenêtres</h3>
     <div id="ouvList"></div>
     <h3>Déductions</h3>
-    <div class="row"><button class="b sec sm" id="zRamp" type="button">+ Rampant (1,80 m)</button><button class="b sec sm" data-zk="tremie" type="button">+ Trémie / vide</button><button class="b sec sm" data-zk="bas" type="button">+ Zone &lt; 1,80 m</button><button class="b sec sm" data-zk="gaine" type="button">+ Gaine / conduit / poteau</button></div>
+    <div class="row"><button class="b sec sm" id="zRamp" type="button">+ Rampant (1,80 m)</button><button class="b sec sm" data-zk="tremie" type="button">+ Trémie / vide</button><button class="b sec sm" data-zk="escalier" type="button">+ Escalier</button><button class="b sec sm" data-zk="bas" type="button">+ Zone &lt; 1,80 m</button><button class="b sec sm" data-zk="gaine" type="button">+ Gaine / conduit / poteau</button></div>
     <div id="zList"></div>
     <div id="rSurf" class="card"></div>
     <p class="muted">Rotation : +90 = à droite, −90 = à gauche, 0 = tout droit (ex. 45 pour un pan coupé).</p>
@@ -180,7 +180,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <div class="row"><button class="b" id="xPng" type="button">Télécharger le PNG</button><button class="b sec" id="xCopy" type="button">Copier l'image (pour Liciel)</button><button class="b sec" id="xPdf" type="button">Imprimer / PDF</button><button class="b sec" id="xSvg" type="button">SVG</button></div>
     <p class="muted">Dans Liciel, module Plan, sous-onglet Fond : « Ajouter un fond de carte » avec le PNG, ou « Importer une image copiée dans le presse-papier de Windows » après « Copier l'image ».</p>
     <h2>Surfaces pour le module Mesurage</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Type</th><th>Sol (m²)</th><th>Déductions (m²)</th><th>Carrez (m²)</th><th>Habitable / Boutin (m²)</th><th>DPE (m²)</th><th>Surface de plancher (m²)</th><th>HSP (m)</th><th>Fenêtres (m²)</th></tr></thead><tbody id="xTab"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Type</th><th>Sol (m²)</th><th>Déductions (m²)</th><th>Carrez (m²)</th><th>Habitable / Boutin (m²)</th><th>DPE (m²)</th><th>Surface de plancher (m²)</th><th>Rampants (m²)</th><th>Plafond plat (m²)</th><th>HSP (m)</th><th>Fenêtres (m²)</th></tr></thead><tbody id="xTab"></tbody></table></div>
     <p class="muted">Les valeurs entre parenthèses, en gris, ne sont pas comptées dans le total : elles sont données pour information.</p>
     <div class="row"><label class="ck"><input type="checkbox" id="xColl">Logement collectif desservi par des parties communes intérieures (surface de plancher : caves exclues et abattement de 10 %)</label></div>
     <div id="xAlert"></div>
@@ -230,14 +230,11 @@ function circ(c0,r0,c1,r1){const d=Math.hypot(c1[0]-c0[0],c1[1]-c0[1]);if(d<1e-9
 function geom(p){
  const M=p.murs,a0=(p.a0||0)*RAD,nM=M.length;
  const lastEst=nM>=3&&M[nM-1].est, othersEst=M.slice(0,-1).some(m=>m.est);
- // triangulation (tous les murs cotés + diagonales depuis le coin A)
+ // triangulation : tous les murs cotés + diagonales choisies (les angles du dessin complètent)
  let tri=null,missing=[];
- if(p.tri&&nM>=4){for(let i=2;i<=nM-2;i++)if(!(num(p.diag?.[i])>0))missing.push(i);
-  if(M.some(m=>m.est))tri='murs';else if(missing.length)tri='diag';else{
-   const hint=turnPts(M,a0).pts,L=M.map(m=>m.l),P=[[0,0],[L[0]*Math.cos(a0),L[0]*Math.sin(a0)]];tri='ok';
-   for(let i=2;i<nM;i++){const r0=i===nM-1?L[nM-1]:num(p.diag[i]),c=circ(P[0],r0,P[i-1],L[i-1]);if(!c){tri='err';break}const h=hint[i];P.push(Math.hypot(c[0][0]-h[0],c[0][1]-h[1])<=Math.hypot(c[1][0]-h[0],c[1][1]-h[1])?c[0]:c[1])}
-   if(tri==='ok'){const walls=P.map((A,i)=>{const B=P[(i+1)%nM];return{a:A,b:B,len:Math.hypot(B[0]-A[0],B[1]-A[1]),calc:false,est:false}});
-    return{pts:P.concat([P[0]]),poly:P,walls,area:Math.abs(sArea(P)),perim:walls.reduce((s,w)=>s+w.len,0),gap:0,calc:false,closed:true,n:nM,head:0,tri,missing}}}}
+ if(p.tri&&nM>=3){if(M.some(m=>m.est))tri='murs';else{const DG=diagList(p).filter(d=>num(d.l)>0&&okDiag(d,nM)),r=solveTri(M,a0,DG),P=r.P;
+   const walls=P.map((A,i)=>{const B=P[(i+1)%nM];return{a:A,b:B,len:Math.hypot(B[0]-A[0],B[1]-A[1]),calc:false,est:false}});
+   return{pts:P.concat([P[0]]),poly:P,walls,area:Math.abs(sArea(P)),perim:walls.reduce((s,w)=>s+w.len,0),gap:0,calc:false,closed:true,n:nM,head:0,tri:'ok',nd:DG.length,need:Math.max(0,nM-3),res:r.res,missing}}}
  const use=lastEst?M.slice(0,-1):M;const{pts,a}=turnPts(use,a0);
  const n=pts.length-1,x=pts[n][0],y=pts[n][1],gap=Math.hypot(x,y);let poly,calc=false;
  if(n<2)poly=pts.slice();else if(gap<0.05)poly=pts.slice(0,n);else{poly=pts.slice();calc=true}
@@ -247,6 +244,25 @@ function geom(p){
  const area=closed?Math.abs(sArea(poly)):0, perim=walls.reduce((s,w)=>s+w.len,0);
  return{pts,poly,walls,area,perim,gap,calc:calc&&!lastEst?true:(lastEst&&!othersEst&&closed),closed,n:nM,head:a,tri,missing,lastEst};
 }
+function diagList(p){if(Array.isArray(p.diags))return p.diags;return Object.entries(p.diag||{}).filter(([i,v])=>num(v)>0).map(([i,v])=>({a:0,b:+i,l:num(v)}))}
+const okDiag=(d,n)=>d.a>=0&&d.b>=0&&d.a<n&&d.b<n&&d.a!==d.b&&Math.abs(d.a-d.b)!==1&&Math.abs(d.a-d.b)!==n-1;
+const triCache=new Map();
+function solveTri(M,a0,DG){const n=M.length,key=JSON.stringify([M.map(m=>[m.l,m.t]),a0,DG.map(d=>[d.a,d.b,num(d.l)])]);if(triCache.has(key))return triCache.get(key);
+ const init=turnPts(M,a0).pts.slice(0,n),P1=[M[0].l*Math.cos(a0),M[0].l*Math.sin(a0)],WA=0.02;
+ let x=[];for(let i=2;i<n;i++)x.push(init[i][0],init[i][1]);
+ const pts=x=>{const P=[[0,0],P1];for(let i=2;i<n;i++)P.push([x[2*(i-2)],x[2*(i-2)+1]]);return P};
+ const res=x=>{const P=pts(x),r=[];for(let i=1;i<n;i++){const A=P[i],B=P[(i+1)%n];r.push(Math.hypot(B[0]-A[0],B[1]-A[1])-M[i].l)}
+  DG.forEach(d=>{const A=P[d.a],B=P[d.b];r.push(Math.hypot(B[0]-A[0],B[1]-A[1])-num(d.l))});const nh=r.length;
+  for(let i=1;i<n;i++){const u=sub(P[i],P[i-1]),v=sub(P[(i+1)%n],P[i]);let a=Math.atan2(u[0]*v[1]-u[1]*v[0],dot(u,v))-(M[i].t||0)*RAD;a=Math.atan2(Math.sin(a),Math.cos(a));r.push(a*WA)}r.nh=nh;return r};
+ const m=x.length;let lam=1e-3,r=res(x),c=r.reduce((s,v)=>s+v*v,0);
+ for(let it=0;it<200&&m;it++){const J=[];for(let j=0;j<m;j++){const y=x.slice();y[j]+=1e-7;const r2=res(y);J.push(r2.map((v,k)=>(v-r[k])/1e-7))}
+  const A=[...Array(m)].map((_,a)=>[...Array(m)].map((_,b)=>J[a].reduce((s,v,k)=>s+v*J[b][k],0))),g=J.map(col=>col.reduce((s,v,k)=>s+v*r[k],0));
+  let ok=false;for(let t=0;t<10;t++){const Ab=A.map((row,a)=>row.map((v,b)=>v+(a===b?lam*(1+v):0)).concat([-g[a]]));
+   for(let a=0;a<m;a++){let pv=a;for(let b=a+1;b<m;b++)if(Math.abs(Ab[b][a])>Math.abs(Ab[pv][a]))pv=b;[Ab[a],Ab[pv]]=[Ab[pv],Ab[a]];const d0=Ab[a][a]||1e-12;for(let b=0;b<m;b++)if(b!==a){const f=Ab[b][a]/d0;for(let k=a;k<=m;k++)Ab[b][k]-=f*Ab[a][k]}}
+   const dx=Ab.map((row,a)=>row[m]/(row[a]||1e-12)),y=x.map((v,j)=>v+dx[j]),r2=res(y),c2=r2.reduce((s,v)=>s+v*v,0);
+   if(c2<c){x=y;r=r2;const dc=c-c2;c=c2;lam=Math.max(lam/3,1e-9);ok=true;if(dc<1e-14)it=999;break}lam*=4}
+  if(!ok)break}
+ const out={P:pts(x),res:Math.max(0,...r.slice(0,r.nh).map(Math.abs))};triCache.set(key,out);return out}
 function tf(p,q){const x=q[0]*(p.m?-1:1),y=q[1],c=Math.cos(p.r*RAD),s=Math.sin(p.r*RAD);return[x*c-y*s+p.x,x*s+y*c+p.y]}
 function wgeom(p){const g=geom(p);g.wp=g.poly.map(q=>tf(p,q));g.ww=g.walls.map((w,i)=>({a:tf(p,w.a),b:tf(p,w.b),len:w.len,calc:w.calc,est:w.est,i}));g.sg=Math.sign(sArea(g.wp))||1;return g}
 const inward=(g,w)=>{const u=unit(sub(w.b,w.a));return[-u[1]*g.sg,u[0]*g.sg]};
@@ -256,20 +272,25 @@ function ptSeg(p,a,b){const v=sub(b,a),w=sub(p,a),L=dot(v,v)||1;const t=Math.max
 function inPoly(p,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 /* ---------- surfaces réglementaires ---------- */
 const TYPES={vie:['Pièce de vie ou de service',1,1,1,1],verch:['Véranda chauffée',1,0,1,1],vernc:['Véranda non chauffée, loggia fermée',1,0,0,1],combA:['Grenier, combles aménageables non aménagés',1,0,0,1],combN:['Combles non aménageables',1,0,0,0],remise:['Remise, cellier, débarras',1,0,0,1],cave:['Cave, sous-sol',0,0,0,1],garage:['Garage, parking',0,0,0,0],ext:['Balcon, terrasse, loggia ouverte',0,0,0,0]};
-const ZK={tremie:'Trémie / vide',bas:'Zone < 1,80 m',gaine:'Gaine / conduit / poteau'};
+const ZK={tremie:'Trémie / vide',escalier:'Escalier (emprise des marches)',bas:'Zone < 1,80 m',gaine:'Gaine / conduit / poteau'};
 function rampCalc(r){const hm=num(r.hm),L=num(r.r),H=num(r.H);if(num(r.d)>=0&&!(L>0))return{d:num(r.d)};
  if(!(hm>=0&&L>0&&H>0))return{err:'Saisissez les 3 cotes'};const dv=H-hm;if(dv<=0)return{err:'Le plafond doit être plus haut que le mur bas'};if(L<=dv)return{err:'Le rampant doit être plus long que la différence de hauteur ('+fmt(dv)+' m)'};
  const dep=Math.sqrt(L*L-dv*dv);if(hm>=1.8)return{d:0,dep,msg:'Mur bas ≥ 1,80 m : rien à déduire'};if(H<=1.8)return{d:Infinity,dep,msg:'Plafond sous 1,80 m : toute la pièce est à exclure'};
  return{d:dep*(1.8-hm)/dv,dep}}
-function rampD(p,g){g=g||geom(p);const R=p.ramp||{};const ks=Object.keys(R).filter(i=>g.walls[+i]&&rampCalc(R[i]).d>0);if(!ks.length||!g.closed)return 0;
- const P=g.poly,n=P.length,sg=Math.sign(sArea(P))||1,ds=P.map((_,i)=>{const c=R[i]?rampCalc(R[i]).d:0;return c>0?c:0});if(ds.some(d=>!isFinite(d)))return g.area;
+function rampD(p,g,key='d'){g=g||geom(p);const R=p.ramp||{};const ks=Object.keys(R).filter(i=>g.walls[+i]&&rampCalc(R[i])[key]>0);if(!ks.length||!g.closed)return 0;
+ const P=g.poly,n=P.length,sg=Math.sign(sArea(P))||1,ds=P.map((_,i)=>{const c=R[i]?rampCalc(R[i])[key]:0;return c>0?c:0});if(ds.some(d=>!isFinite(d)))return g.area;
  const L=P.map((a,i)=>{const b=P[(i+1)%n],u=unit(sub(b,a)),nn=[-u[1]*sg,u[0]*sg];return{p:[a[0]+nn[0]*ds[i],a[1]+nn[1]*ds[i]],u}});
  const Q=P.map((_,i)=>{const A=L[(i-1+n)%n],B=L[i],cr=A.u[0]*B.u[1]-A.u[1]*B.u[0];if(Math.abs(cr)<1e-9)return B.p;const t=((B.p[0]-A.p[0])*B.u[1]-(B.p[1]-A.p[1])*B.u[0])/cr;return[A.p[0]+A.u[0]*t,A.p[1]+A.u[1]*t]});
  const a2=sArea(Q);if(Math.sign(a2)!==sg)return g.area;return Math.max(0,Math.min(g.area,g.area-Math.abs(a2)))}
 const zS=z=>(num(z.L)||0)*(num(z.l)||0);
+function plafond(p,g){g=g||geom(p);const R=p.ramp||{},ks=Object.keys(R).filter(i=>g.walls[+i]&&rampCalc(R[i]).dep>0);if(!ks.length||!g.closed)return null;
+ const proj=rampD(p,g,'dep');let wt=0,ws=0;ks.forEach(i=>{const c=rampCalc(R[i]),L=g.walls[+i].len;wt+=c.dep*L;ws+=c.dep*L*(num(R[i].r)/c.dep)});return{rampant:proj*(wt?ws/wt:1),plat:Math.max(0,g.area-proj),proj}}
+function sdpShare(p){if(p.x==null||!S(p).inS)return 0;const rooms=levelRooms(p.niv||'RDC').filter(q=>q.x!=null);if(rooms.length<2)return 0;const gp=wgeom(p);let s=0;
+ rooms.forEach(q=>{if(q===p)return;const gq=wgeom(q);gp.ww.forEach(wa=>{const u=unit(sub(wa.b,wa.a)),nA=inward(gp,wa);gq.ww.forEach(wb=>{const ub=unit(sub(wb.b,wb.a));if(Math.abs(ub[0]*u[1]-ub[1]*u[0])>0.03)return;const nB=inward(gq,wb);if(dot(nA,nB)>-0.9)return;
+  const d=-dot(sub(wa.a,wb.a),nB);if(d<0.005||d>0.6)return;const pr=v=>dot(sub(v,wb.a),ub),o=Math.min(wb.len,Math.max(pr(wa.a),pr(wa.b)))-Math.max(0,Math.min(pr(wa.a),pr(wa.b)));if(o>0.02)s+=o*d/2})})});return s}
 function S(p){const g=geom(p),T=TYPES[p.type]||TYPES.vie,Z=p.zones||[],sum=k=>Z.filter(z=>z.k===k).reduce((s,z)=>s+zS(z),0);
- const area=g.area,ramp=rampD(p,g),trem=sum('tremie'),bas=sum('bas'),gaine=sum('gaine'),ded=num(p.ded)||0;
- const hab=Math.max(0,area-ramp-trem-bas-gaine-ded),sdp=Math.max(0,area-ramp-trem-bas-ded);
+ const area=g.area,ramp=rampD(p,g),trem=sum('tremie'),bas=sum('bas'),gaine=sum('gaine'),esca=sum('escalier'),ded=num(p.ded)||0;
+ const hab=Math.max(0,area-ramp-trem-bas-gaine-esca-ded),sdp=Math.max(0,area-ramp-trem-bas-ded);
  const coll=!!D()?.coll;let inC=!!T[1],why='';if(inC&&p.frac&&hab<8){inC=false;why='lot < 8 m²'}
  const inS=!!T[4]&&!(coll&&p.type==='cave');
  return{area,ramp,trem,bas,gaine,ded,deds:area-hab,hab,sdp,inC,inB:!!T[2],inD:!!T[3],inS,why,type:T[0]}}
@@ -280,11 +301,11 @@ function cloisons(rooms){let s=0;const G=rooms.filter(p=>p.x!=null).map(p=>({p,g
   A.g.ww.forEach(wa=>{const u=unit(sub(wa.b,wa.a)),nA=inward(A.g,wa);B.g.ww.forEach(wb=>{const ub=unit(sub(wb.b,wb.a));if(Math.abs(ub[0]*u[1]-ub[1]*u[0])>0.03)return;const nB=inward(B.g,wb);if(dot(nA,nB)>-0.9)return;
    const d=-dot(sub(wa.a,wb.a),nB);if(d<0.005||d>0.6)return;const pr=v=>dot(sub(v,wb.a),ub),o=Math.min(wb.len,Math.max(pr(wa.a),pr(wa.b)))-Math.max(0,Math.min(pr(wa.a),pr(wa.b)));if(o>0.02)s+=o*d*f})})}
  return s}
-function totaux(){const d=D(),P=d.pieces.filter(p=>geom(p).closed),L=P.map(p=>({p,s:S(p)}));const t=k=>L.reduce((a,x)=>a+(x.s['in'+k]?x.s[k==='S'?'sdp':'hab']:0),0);
- const C=t('C'),B=t('B'),Dp=t('D'),S0=t('S');let cl=0;nivs().forEach(n=>cl+=cloisons(levelRooms(n)));
- const habS=L.reduce((a,x)=>a+(x.s.inS&&x.s.inB?x.s.sdp:0),0),ab=d.coll?0.1*(habS+cl*(habS/(S0||1))):0;
+function totaux(){const d=D(),P=d.pieces.filter(p=>geom(p).closed),L=P.map(p=>{const s=S(p),c=sdpShare(p);s.cl=c;s.sdpc=s.sdp+c;return{p,s}});const t=k=>L.reduce((a,x)=>a+(x.s['in'+k]?x.s[k==='S'?'sdpc':'hab']:0),0);
+ const C=t('C'),B=t('B'),Dp=t('D'),S0=t('S');const cl=L.reduce((a,x)=>a+(x.s.inS?x.s.cl:0),0);
+ const habS=L.reduce((a,x)=>a+(x.s.inS&&x.s.inB?x.s.sdpc:0),0),ab=d.coll?0.1*habS:0;
  const dout=L.filter(x=>x.p.douteux&&x.s.inC).reduce((a,x)=>a+x.s.hab,0);
- return{C,B,D:Dp,S0,cl,ab,SdP:Math.max(0,S0+cl-ab),dout,L}}
+ return{C,B,D:Dp,S0,cl,ab,SdP:Math.max(0,S0-ab),dout,L}}
 
 /* ---------- dessin SVG (unités : mètres) ---------- */
 function roomSVG(p,o={}){
@@ -293,7 +314,9 @@ const Ly=o.layer,F=!Ly||Ly==="fill",Mn=!Ly||Ly==="main",Tx=!Ly||Ly==="text";
  if(F&&g.closed)s+=`<polygon points="${g.wp.map(q=>q.map(v=>v.toFixed(3)).join(',')).join(' ')}" fill="${o.sel?'#cfe6d8':'#eef5f1'}"/>`;
 if(Mn)g.ww.forEach(w=>{const hl=o.hl===w.i||(Array.isArray(o.hl)&&o.hl.includes(w.i)),dash=w.calc||w.est;s+=`<line x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" stroke="${hl?(o.hlc||'#F2C84B'):w.calc?'#BE4D25':w.est?'#9ca3af':'#1F2937'}" stroke-width="${(hl?0.12:0.06)*k}" stroke-linecap="square"${dash?` stroke-dasharray="${0.15*k} ${0.1*k}"`:''}/>`});
 if(Mn&&o.ded!==false&&g.closed){const R=p.ramp||{};Object.keys(R).forEach(i=>{const w=g.ww[+i];if(!w)return;let dd=rampCalc(R[i]).d;if(!(dd>0))return;const ni=inward(g,w);if(!isFinite(dd))dd=0.3;
-  const A2=[w.a[0]+ni[0]*dd,w.a[1]+ni[1]*dd],B2=[w.b[0]+ni[0]*dd,w.b[1]+ni[1]*dd];s+=`<polygon points="${[w.a,w.b,B2,A2].map(q=>q.join(',')).join(' ')}" fill="#BE4D25" fill-opacity="0.16"/><line x1="${A2[0]}" y1="${A2[1]}" x2="${B2[0]}" y2="${B2[1]}" stroke="#BE4D25" stroke-width="${0.025*k}" stroke-dasharray="${0.12*k} ${0.06*k}"/>`});
+  const A2=[w.a[0]+ni[0]*dd,w.a[1]+ni[1]*dd],B2=[w.b[0]+ni[0]*dd,w.b[1]+ni[1]*dd];s+=`<polygon points="${[w.a,w.b,B2,A2].map(q=>q.join(',')).join(' ')}" fill="#BE4D25" fill-opacity="0.16"/><line x1="${A2[0]}" y1="${A2[1]}" x2="${B2[0]}" y2="${B2[1]}" stroke="#BE4D25" stroke-width="${0.025*k}" stroke-dasharray="${0.12*k} ${0.06*k}"/>`;
+  if(isFinite(rampCalc(R[i]).d)&&o.surf!==false){const u=unit(sub(w.b,w.a)),c=[(w.a[0]+w.b[0])/2+ni[0]*dd*0.68,(w.a[1]+w.b[1])/2+ni[1]*dd*0.68],fs=Math.min(0.17*k,dd*0.4);let an=Math.atan2(u[1],u[0])/RAD;if(an>90)an-=180;if(an<=-90)an+=180;
+   s+=`<text x="${c[0]}" y="${c[1]}" font-size="${fs}" font-weight="700" fill="#BE4D25" text-anchor="middle" dominant-baseline="middle" transform="rotate(${an.toFixed(2)} ${c[0]} ${c[1]})">−${fmt(dd*w.len)} m²</text>`}});
   (p.zones||[]).forEach(z=>{const w=g.ww[z.w];if(!w)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),o1=num(z.o)||0,e1=num(z.e)||0,L1=num(z.L)||0,l1=num(z.l)||0;if(!(L1>0&&l1>0))return;
    const at=(a,b)=>[w.a[0]+u[0]*a+ni[0]*b,w.a[1]+u[1]*a+ni[1]*b],Q=[at(o1,e1),at(o1+L1,e1),at(o1+L1,e1+l1),at(o1,e1+l1)],col=z.k==='gaine'?'#6b7280':'#BE4D25';
    s+=`<polygon points="${Q.map(q=>q.join(',')).join(' ')}" fill="${col}" fill-opacity="${z.k==='tremie'?0.08:0.18}" stroke="${col}" stroke-width="${0.02*k}"/>`;if(z.k==='tremie')s+=`<path d="M${Q[0]}L${Q[2]}M${Q[1]}L${Q[3]}" stroke="${col}" stroke-width="${0.02*k}"/>`})}
@@ -338,7 +361,7 @@ function newRoom(){const d=D();if(!d)return;const last=d.pieces[d.pieces.length-
 $('#newRoom').onclick=newRoom;
 $('#roomSel').onchange=e=>{roomId=e.target.value;drawPts=null;renderRel()};
 [['#rNom','nom'],['#rNiv','niv'],['#rHsp','hsp'],['#rDed','ded']].forEach(([s,k])=>$(s).addEventListener('input',e=>{const p=R();if(!p)return;p[k]=e.target.value;save();if(k!=='hsp')drawSk();if(k==='nom'||k==='niv')fillRoomSel();kpis()}));
-$('#rTri').onchange=e=>{const p=R();if(!p)return;p.tri=e.target.checked;p.diag=p.diag||{};save();renderRel();if(p.tri)toast('Mesurez les diagonales depuis le coin A')};
+$('#rTri').onchange=e=>{const p=R();if(!p)return;p.tri=e.target.checked;if(!Array.isArray(p.diags))p.diags=diagList(p);if(p.tri&&!p.diags.length&&p.murs.length>=4)p.diags.push({a:0,b:2,l:''});save();renderRel();if(p.tri)toast('Choisissez les coins de la diagonale, puis mesurez')};
 function fillRoomSel(){const d=D();$('#roomSel').innerHTML=d.pieces.map(p=>`<option value="${p.id}"${p.id===roomId?' selected':''}>${esc(p.niv)} · ${esc(p.nom)} (${fmt(surfRet(p))} m²)</option>`).join('')}
 function renderRel(){const d=D();$('#relEmpty').hidden=!!d;$('#relBody').hidden=!d;if(!d)return;
  if(!R())roomId=d.pieces[0]?.id||null;if(!R()){newRoom();return}
@@ -376,11 +399,11 @@ document.addEventListener('keydown',e=>{const i=e.target;if(!autoField(i))return
 $('#undo').onclick=()=>{const p=R();if(!p?.murs.length)return;const drawn=p.murs.some(m=>m.l0!=null);
  if(drawn){let k=nextEst(p);k=k<0?p.murs.length-1:k-1;if(k<0)return;const m=p.murs[k];m.est=true;if(m.l0!=null)m.l=m.l0}
  else{p.murs.pop();p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length)}save();renderRel()};
-$('#rect').onclick=async()=>{const p=R();const r=await ask('Pièce rectangulaire',`<div class="grid"><label>Longueur (m)<input name="L" class="len" inputmode="decimal"></label><label>Largeur (m)<input name="W" class="len" inputmode="decimal"></label></div>${p.murs.length?'<p class="hint acc">Les murs déjà saisis seront remplacés.</p>':''}`,[{l:'Annuler',c:'sec'},{l:'Créer',v:1}]);if(!r)return;const L=num(r.vals.L),W=num(r.vals.W);if(!(L>0&&W>0)){toast('Dimensions invalides');return}p.murs=[{l:L,t:0},{l:W,t:90},{l:L,t:90},{l:W,t:90}];p.a0=0;p.ouv=[];p.diag={};save();renderRel()};
+$('#rect').onclick=async()=>{const p=R();const r=await ask('Pièce rectangulaire',`<div class="grid"><label>Longueur (m)<input name="L" class="len" inputmode="decimal"></label><label>Largeur (m)<input name="W" class="len" inputmode="decimal"></label></div>${p.murs.length?'<p class="hint acc">Les murs déjà saisis seront remplacés.</p>':''}`,[{l:'Annuler',c:'sec'},{l:'Créer',v:1}]);if(!r)return;const L=num(r.vals.L),W=num(r.vals.W);if(!(L>0&&W>0)){toast('Dimensions invalides');return}p.murs=[{l:L,t:0},{l:W,t:90},{l:L,t:90},{l:W,t:90}];p.a0=0;p.ouv=[];p.diag={};p.diags=[];save();renderRel()};
 $('#delRoom').onclick=async()=>{const p=R();const r=await ask('Supprimer la pièce ?',`<p>« ${esc(p.nom)} » sera supprimée du dossier.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;const d=D();d.pieces=d.pieces.filter(x=>x!==p);roomId=d.pieces[0]?.id||null;save();renderRel()};
 function kpis(){const p=R();if(!p)return;const g=geom(p);surfCard();$('#kS').textContent=g.closed?fmt(surfRet(p))+' m²':'–';$('#kP').textContent=g.closed?fmt(g.perim)+' m':'–';
  const ne=p.murs.filter(m=>m.est).length;let f='–',bad=false;
- if(g.tri==='ok')f='triangulée';else if(ne){f=ne+' mur(s) à coter';bad=true}else if(p.murs.length>=3){if(!g.calc)f='écart '+Math.round(g.gap*100)+' cm';else{f='dernier mur calculé : '+fmt(g.walls[g.walls.length-1].len)+' m';bad=true}}
+ if(g.tri==='ok')f=g.res>0.02?'écart '+fmt(g.res*100,0)+' cm':'triangulée';bad=g.tri==='ok'&&g.res>0.02;if(g.tri==='ok');else if(ne){f=ne+' mur(s) à coter';bad=true}else if(p.murs.length>=3){if(!g.calc)f='écart '+Math.round(g.gap*100)+' cm';else{f='dernier mur calculé : '+fmt(g.walls[g.walls.length-1].len)+' m';bad=true}}
  $('#kF').textContent=f;$('#kFbox').classList.toggle('bad',bad)}
 function murTable(){const p=R(),g=geom(p),k=tgt(p);
  let h=p.murs.map((m,i)=>{const est=m.est,ph=est?'≈ '+fmt(g.walls[i]?.len):'';return`<tr data-r="${i}" class="${i===k?'nx':est?'est':''}"><td><b>${i+1}</b>${p.tri?` <span class="muted">${L8(i)}→${L8(i+1===p.murs.length?0:i+1)}</span>`:''}</td><td>${i?`<input data-mt="${i}" inputmode="decimal" value="${m.t}">`:'<span class="muted">départ</span>'}</td><td><input class="len" data-ml="${i}" inputmode="decimal" value="${est?'':String(m.l).replace('.',',')}" placeholder="${ph}"></td><td><button class="b warn sm" data-mx="${i}" type="button" aria-label="Supprimer le mur ${i+1}">✕</button></td></tr>`}).join('');
@@ -389,14 +412,19 @@ function murTable(){const p=R(),g=geom(p),k=tgt(p);
  $$('[data-ml]').forEach(i=>{i.onchange=()=>{const v=num(i.value);if(v>0){const ix=+i.dataset.ml,m=p.murs[ix],we=!!m.est;m.l=v;m.est=false;act=nextAfter(p,ix,we);actRoom=p.id;save();renderRel();if(goNext&&act!=null)$('[data-ml="'+act+'"]')?.focus()}goNext=false};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();goNext=true;i.blur()}};i.onfocus=()=>{setAct(p,+i.dataset.ml);i.select()}});
  $$('#murs tr[data-r]').forEach(r=>r.onclick=e=>{if(e.target.closest('button,input'))return;setAct(p,+r.dataset.r)});
  $$('[data-mt]').forEach(i=>i.onchange=()=>{const v=num(i.value);if(isFinite(v)){p.murs[+i.dataset.mt].t=v;save();renderRel()}});
- $$('[data-mx]').forEach(b=>b.onclick=()=>{p.murs.splice(+b.dataset.mx,1);if(p.murs[0])p.murs[0].t=0;p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length);p.diag={};save();renderRel()})}
+ $$('[data-mx]').forEach(b=>b.onclick=()=>{p.murs.splice(+b.dataset.mx,1);if(p.murs[0])p.murs[0].t=0;p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length);p.diag={};p.diags=[];save();renderRel()})}
 function diagTable(){const p=R(),el=$('#diags');if(!p.tri){el.innerHTML='';return}const n=p.murs.length,g=geom(p);
  if(n<4){el.innerHTML='<p class="hint">Triangulation : il faut au moins 4 murs.</p>';return}
- const msg=g.tri==='ok'?'Forme calculée par triangulation.':g.tri==='murs'?'Cotez tous les murs pour appliquer la triangulation.':g.tri==='diag'?`Il manque ${g.missing.length} diagonale(s).`:'Mesures incohérentes : un triangle ne se ferme pas. Vérifiez les cotes.';
- let h=`<h3>Diagonales depuis le coin A</h3><div class="hint${g.tri==='ok'?'':' acc'}">${msg}</div><div class="scroll"><table><thead><tr><th>Diagonale</th><th>Longueur (m)</th></tr></thead><tbody>`;
- for(let i=2;i<=n-2;i++)h+=`<tr><td><b>A → ${L8(i)}</b></td><td><input class="len" data-dg="${i}" inputmode="decimal" value="${v2(p.diag?.[i])}"></td></tr>`;
- el.innerHTML=h+'</tbody></table></div>';
- $$('[data-dg]').forEach(i=>i.onchange=()=>{const v=num(i.value);p.diag=p.diag||{};if(v>0)p.diag[i.dataset.dg]=v;else delete p.diag[i.dataset.dg];save();renderRel()})}
+ if(!Array.isArray(p.diags))p.diags=diagList(p);const DG=p.diags,opt=sel=>p.murs.map((_,i)=>`<option value="${i}"${i===sel?' selected':''}>${L8(i)}</option>`).join('');
+ const msg=g.tri==='murs'?'Cotez tous les murs pour appliquer la triangulation.':g.res>0.02?`Mesures incohérentes : écart de ${fmt(g.res*100,0)} cm entre les cotes et la forme. Vérifiez les murs et les diagonales.`:g.nd>=g.need?`Forme entièrement calculée par les mesures (${g.nd} diagonale${g.nd>1?'s':''}).`:(!g.nd&&p.diags.length)?'Mesurez la diagonale : la longueur se range dans la case sélectionnée.':g.nd?`${g.nd} diagonale${g.nd>1?'s':''} sur ${g.need} pour une forme totalement contrôlée : les angles du dessin complètent, au plus juste.`:'Aucune diagonale : les angles du dessin ferment la pièce. Ajoutez une diagonale entre deux coins de votre choix.';
+ let h=`<h3>Diagonales</h3><div class="hint${g.tri==='ok'&&!(g.res>0.02)?'':' acc'}">${msg}</div><div class="scroll"><table><thead><tr><th>De</th><th>À</th><th>Longueur (m)</th><th></th></tr></thead><tbody>`;
+ DG.forEach((d,i)=>{const bad=!okDiag(d,n);h+=`<tr${bad?' class="est"':''}><td><select data-da="${i}">${opt(d.a)}</select></td><td><select data-db="${i}">${opt(d.b)}</select></td><td><input class="len" data-dl="${i}" inputmode="decimal" value="${v2(d.l)}"${bad?' placeholder="coins voisins : choisir d\'autres coins"':''}></td><td><button class="b warn sm" data-dx="${i}" type="button" aria-label="Supprimer la diagonale">✕</button></td></tr>`});
+ el.innerHTML=h+`</tbody></table></div><div class="row"><button class="b sec sm" id="dAdd" type="button">+ Diagonale</button><span class="muted">Choisissez les 2 coins (lettres bleues sur le croquis), puis mesurez.</span></div>`;
+ const ch=()=>{save();renderRel()};
+ $$('[data-da]').forEach(i=>i.onchange=()=>{DG[+i.dataset.da].a=+i.value;ch()});$$('[data-db]').forEach(i=>i.onchange=()=>{DG[+i.dataset.db].b=+i.value;ch()});
+ $$('[data-dl]').forEach(i=>i.onchange=()=>{const v=num(i.value);DG[+i.dataset.dl].l=v>0?v:'';ch()});
+ $$('[data-dx]').forEach(b=>b.onclick=()=>{DG.splice(+b.dataset.dx,1);ch()});
+ $('#dAdd').onclick=()=>{let best=null;for(let a=0;a<n&&!best;a++)for(let b=a+2;b<n;b++){const d={a,b};if(okDiag(d,n)&&!DG.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))){best=d;break}}DG.push({...(best||{a:0,b:2}),l:''});ch();setTimeout(()=>{const L=$$('[data-dl]');L[L.length-1]?.focus()},50)}}
 $('#scaleBtn').onclick=async()=>{const p=R(),g=geom(p);if(!g.walls.length){toast('Dessinez d\'abord la pièce');return}
  const r=await ask('Mettre la pièce à l\'échelle',`<p class="muted">Mesurez un seul mur : les murs non cotés sont agrandis ou réduits dans la même proportion et considérés comme relevés. Vous pourrez toujours corriger une cote ensuite.</p><div class="grid"><label>Mur<select name="w">${g.walls.map((w,i)=>`<option value="${i}">Mur ${i+1} (${w.est?'≈ ':''}${fmt(w.len)} m)</option>`).join('')}</select></label><label>Longueur réelle (m)<input name="l" class="len" inputmode="decimal"></label></div>`,[{l:'Annuler',c:'sec'},{l:'Appliquer',v:1}]);
  if(!r)return;const i=+r.vals.w,L=num(r.vals.l),cur=g.walls[i]?.len;if(!(L>0&&cur>0)){toast('Longueur invalide');return}const f=L/cur,anyEst=p.murs.some(m=>m.est);
@@ -409,7 +437,7 @@ $('#drawEnd').onclick=()=>finishDraw();
 function finishDraw(){const P=drawPts;if(!P||P.length<3){toast('Il faut au moins 3 coins');return}const p=R(),n=P.length;
  const hd=i=>{const A=P[i],B=P[(i+1)%n];return Math.atan2(B[1]-A[1],B[0]-A[0])/RAD};
  p.murs=P.map((A,i)=>{const B=P[(i+1)%n],l=Math.round(Math.hypot(B[0]-A[0],B[1]-A[1])*100)/100;let t=0;if(i){t=hd(i)-hd(i-1);t=((t%360)+540)%360-180;t=Math.round(t)}return{l,t,est:true,l0:l}});
- p.a0=Math.round(hd(0));p.ouv=[];p.diag={};drawPts=null;save();renderRel();toast('Pièce dessinée : mesurez le mur 1');$('#len').focus()}
+ p.a0=Math.round(hd(0));p.ouv=[];p.diag={};p.diags=[];drawPts=null;save();renderRel();toast('Pièce dessinée : mesurez le mur 1');$('#len').focus()}
 let skView=null;
 $('#sk').addEventListener('pointerdown',e=>{
  if(drawPts==null){const p=R(),svg=$('#sk'),vb=svg.viewBox.baseVal;if(!p||!vb||!vb.width)return;const r=svg.getBoundingClientRect(),f=vb.width/r.width,w=[vb.x+(e.clientX-r.left)*f,vb.y+(e.clientY-r.top)*f];
@@ -432,7 +460,7 @@ function drawSk(){const p=R(),svg=$('#sk');if(!p)return;
  const end=pts[pts.length-1],h=p.murs.length?g.head+turn*RAD:(p.a0||0)*RAD,nx=[end[0]+Math.cos(h)*0.9,end[1]+Math.sin(h)*0.9];[nx].forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
  const v=fitBox(b,svg,1.2,4);svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);const k=Math.max(1,v.w/9);
  let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#BE4D25"/></marker></defs>`;
- if(g.closed){s+=roomSVG(q,{nums:true,k,hl:k0>=0?k0:null,cin:false});if(p.tri&&g.poly.length>=4)for(let i=2;i<=g.poly.length-2;i++){const B=g.poly[i],dv=num(p.diag?.[i]);s+=`<line x1="${g.poly[0][0]}" y1="${g.poly[0][1]}" x2="${B[0]}" y2="${B[1]}" stroke="#2563eb" stroke-width="${0.025*k}" stroke-dasharray="${0.1*k} ${0.08*k}"/>`;if(dv>0){const m=[(g.poly[0][0]+B[0])/2,(g.poly[0][1]+B[1])/2];s+=`<text x="${m[0]}" y="${m[1]}" font-size="${0.18*k}" fill="#2563eb" text-anchor="middle">${fmt(dv)}</text>`}}
+ if(g.closed){s+=roomSVG(q,{nums:true,k,hl:k0>=0?k0:null,cin:false});if(p.tri&&g.poly.length>=4)diagList(p).forEach(d=>{const A=g.poly[d.a],B=g.poly[d.b];if(!A||!B||!okDiag(d,g.poly.length))return;const dv=num(d.l);s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#2563eb" stroke-width="${0.025*k}"${dv>0?'':` stroke-dasharray="${0.1*k} ${0.08*k}"`}/>`;if(dv>0){const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];s+=`<text x="${m[0]}" y="${m[1]}" font-size="${0.18*k}" fill="#2563eb" text-anchor="middle">${fmt(dv)}</text>`}});
   if(p.tri)g.poly.forEach((c,i)=>s+=`<text x="${c[0]}" y="${c[1]}" dx="${-0.18*k}" dy="${-0.12*k}" font-size="${0.22*k}" font-weight="700" fill="#2563eb">${L8(i)}</text>`)}
  else{g.pts.forEach((a,i)=>{if(i){const c=g.pts[i-1];s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${a[0]}" y2="${a[1]}" stroke="#1F2937" stroke-width="${0.06*k}"/>`;const m=[(a[0]+c[0])/2,(a[1]+c[1])/2];s+=`<text x="${m[0]}" y="${m[1]-0.18*k}" font-size="${0.2*k}" text-anchor="middle">${fmt(p.murs[i-1].l)}</text>`}})}
  s+=`<circle cx="0" cy="0" r="${0.09*k}" fill="#3D7A5C"/>`;
@@ -460,12 +488,12 @@ $('#rType').onchange=e=>{const p=R();if(!p)return;p.type=e.target.value;save();f
 $('#rFrac').onchange=e=>{const p=R();if(!p)return;p.frac=e.target.checked;save();kpis()};
 $('#rDout').onchange=e=>{const p=R();if(!p)return;p.douteux=e.target.checked;save();kpis()};
 const vv=(x,on)=>on?`<b>${fmt(x)}</b>`:`<span style="color:#9ca3af">(${fmt(x)})</span>`;
-function surfCard(){const p=R(),el=$('#rSurf');if(!p||!geom(p).closed){el.innerHTML='<span class="muted">Les surfaces s\'affichent quand la pièce est fermée.</span>';return}const s=S(p);
- el.innerHTML=`<div class="muted" style="margin-bottom:4px">${esc(s.type)} · sol ${fmt(s.area)} m²${s.deds>0.0005?' · déductions '+fmt(s.deds)+' m²':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px"><div>Carrez<br>${vv(s.hab,s.inC)}${s.why?` <small style="color:#BE4D25">${s.why}</small>`:''}</div><div>Habitable (Boutin)<br>${vv(s.hab,s.inB)}</div><div>DPE<br>${vv(s.hab,s.inD)}</div><div>Surface de plancher<br>${vv(s.sdp,s.inS)} <small class="muted">hors cloisons</small></div></div>`}
+function surfCard(){const p=R(),el=$('#rSurf');if(!p||!geom(p).closed){el.innerHTML='<span class="muted">Les surfaces s\'affichent quand la pièce est fermée.</span>';return}const s=S(p),cl=sdpShare(p),pl=plafond(p);
+ el.innerHTML=`<div class="muted" style="margin-bottom:4px">${esc(s.type)} · sol ${fmt(s.area)} m²${s.deds>0.0005?' · déductions '+fmt(s.deds)+' m²':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px"><div>Carrez<br>${vv(s.hab,s.inC)}${s.why?` <small style="color:#BE4D25">${s.why}</small>`:''}</div><div>Habitable (Boutin)<br>${vv(s.hab,s.inB)}</div><div>DPE<br>${vv(s.hab,s.inD)}</div><div>Surface de plancher<br>${vv(s.sdp+cl,s.inS)} <small class="muted">${cl>0.0005?'dont '+fmt(cl)+' m² de cloisons':'cloisons ajoutées après assemblage'}</small></div></div>${pl?`<div class="muted" style="margin-top:6px">Plafond : rampants <b>${fmt(pl.rampant)} m²</b> (surface en pente) · plafond plat <b>${fmt(pl.plat)} m²</b></div>`:''}`}
 function zList(){const p=R(),g=geom(p),R0=p.ramp||{},Z=p.zones||[];let h='';
  Object.keys(R0).forEach(i=>{const r=R0[i],c=rampCalc(r);h+=`<div class="ouv"><span><b>Rampant</b> · mur ${+i+1} · ${r.r?`mur bas ${fmt(num(r.hm))} m, rampant ${fmt(num(r.r))} m, plafond ${fmt(num(r.H))} m → `:''}${c.err?`<span style="color:#BE4D25">${c.err}</span>`:!isFinite(c.d)?'pièce entière sous 1,80 m':`1,80 m à <b>${fmt(c.d)} m</b> du mur`}</span><span class="row" style="margin:0"><button class="b sec sm" data-re="${i}" type="button">Modifier</button><button class="b warn sm" data-rx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
  Z.forEach((z,i)=>{h+=`<div class="ouv"><span><b>${ZK[z.k]}</b> · ${fmt(num(z.L))} × ${fmt(num(z.l))} m = ${fmt(zS(z))} m² · mur ${z.w+1}</span><span class="row" style="margin:0"><button class="b sec sm" data-ze="${i}" type="button">Modifier</button><button class="b warn sm" data-zx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
- const rd=g.closed?rampD(p,g):0;if(rd>0.0005)h+=`<p class="muted">Surface sous 1,80 m due aux rampants : <b>${fmt(rd)} m²</b></p>`;
+ const rd=g.closed?rampD(p,g):0,pl=g.closed?plafond(p,g):null;if(rd>0.0005)h+=`<p class="muted">Surface perdue sous 1,80 m (rampants) : <b style="color:#BE4D25">${fmt(rd)} m²</b>${pl?` · rampants ${fmt(pl.rampant)} m² · plafond plat ${fmt(pl.plat)} m²`:''}</p>`;
  $('#zList').innerHTML=h||'<p class="muted">Aucune déduction.</p>';
  $$('[data-rx]').forEach(b=>b.onclick=()=>{delete p.ramp[b.dataset.rx];save();renderRel()});
  $$('[data-re]').forEach(b=>b.onclick=()=>rampDlg(+b.dataset.re,true));
@@ -481,7 +509,7 @@ async function rampDlg(wi,edit){const p=R(),g=geom(p);if(!g.closed){toast('Ferme
  if(edit&&w!==wi)delete p.ramp[wi];p.ramp[w]=v.r>0?{hm:v.hm,r:v.r,H:v.H}:{d:v.d};if(v.H>0&&!num(p.hsp))p.hsp=String(v.H).replace('.',',');save();renderRel()}
 $('#zRamp').onclick=()=>rampDlg();
 async function zoneDlg(k,idx){const p=R(),g=geom(p);if(!g.closed){toast('Fermez d\'abord la pièce');return}p.zones=p.zones||[];const z=idx!=null?p.zones[idx]:{k,w:Math.max(0,tgt(p)),o:'',e:'',L:'',l:''};
- const pr=ask(ZK[k],`<div class="grid"><label>Longueur le long du mur (m)<input name="L" class="len" inputmode="decimal" value="${v2(z.L)}"></label><label>Largeur (m)<input name="l" class="len" inputmode="decimal" value="${v2(z.l)}"></label><label>Mur de repère<select name="w">${g.walls.map((w,i)=>`<option value="${i}"${i===z.w?' selected':''}>Mur ${i+1} (${fmt(w.len)} m)</option>`).join('')}</select></label><label>Distance depuis le début du mur (m)<input name="o" class="len" inputmode="decimal" value="${v2(z.o)}"></label><label>Distance depuis le mur (m, 0 = contre le mur)<input name="e" class="len" inputmode="decimal" value="${v2(z.e)}"></label></div><p class="muted">${k==='gaine'?'Déduite de la Carrez, de l\'habitable et du DPE ; comptée en surface de plancher.':'Déduite des 4 surfaces.'} Seules la longueur et la largeur comptent dans le calcul ; la position sert au croquis.</p>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);
+ const pr=ask(ZK[k],`<div class="grid"><label>Longueur le long du mur (m)<input name="L" class="len" inputmode="decimal" value="${v2(z.L)}"></label><label>Largeur (m)<input name="l" class="len" inputmode="decimal" value="${v2(z.l)}"></label><label>Mur de repère<select name="w">${g.walls.map((w,i)=>`<option value="${i}"${i===z.w?' selected':''}>Mur ${i+1} (${fmt(w.len)} m)</option>`).join('')}</select></label><label>Distance depuis le début du mur (m)<input name="o" class="len" inputmode="decimal" value="${v2(z.o)}"></label><label>Distance depuis le mur (m, 0 = contre le mur)<input name="e" class="len" inputmode="decimal" value="${v2(z.e)}"></label></div><p class="muted">${k==='gaine'||k==='escalier'?'Déduite de la Carrez, de l\'habitable et du DPE ; comptée en surface de plancher (au niveau où l\'escalier part).':'Déduite des 4 surfaces.'} Seules la longueur et la largeur comptent dans le calcul ; la position sert au croquis.</p>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);
  const r=await pr;if(!r)return;const n={k,w:+r.vals.w,o:num(r.vals.o)||0,e:num(r.vals.e)||0,L:num(r.vals.L),l:num(r.vals.l)};if(!(n.L>0&&n.l>0)){toast('Longueur et largeur obligatoires');return}
  if(idx!=null)p.zones[idx]=n;else p.zones.push(n);save();renderRel()}
 $$('[data-zk]').forEach(b=>b.onclick=()=>zoneDlg(b.dataset.zk));
@@ -670,14 +698,14 @@ function renderExp(){const d=D();$('#expEmpty').hidden=!!d;$('#expBody').hidden=
  $('#xColl').checked=!!d.coll;const T=totaux(),A=[];if(T.L.some(x=>TYPES[x.p.type||'vie'][1])&&T.C<8)A.push(`Surface Carrez totale inférieure à 8 m² (${fmt(T.C)} m²) : lot non soumis à la loi Carrez.`);
  T.L.filter(x=>x.s.why).forEach(x=>A.push(`« ${esc(x.p.nom)} » : fraction de lot de ${fmt(x.s.hab)} m², non comptée en Carrez (moins de 8 m²).`));
  if(T.dout>0)A.push(`Éléments douteux (*) : Carrez <b>${fmt(T.C-T.dout)} m²</b> sans eux, <b>${fmt(T.C)} m²</b> avec. À présenter en double sur l'attestation.`);
- if(T.cl>0)A.push(`Surface de plancher : cloisons intérieures estimées à ${fmt(T.cl)} m² d'après l'assemblage (épaisseurs de cloison). Murs de façade non comptés.`);
+ if(T.cl>0)A.push(`Surface de plancher : elle comprend ${fmt(T.cl)} m² de cloisons intérieures, calculés d'après l'assemblage (chaque pièce prend la moitié de ses cloisons). Murs de façade non comptés.`);
  $('#xAlert').innerHTML=A.map(a=>`<div class="hint acc" style="margin-top:6px">${a}</div>`).join('')}
 $('#xColl').onchange=e=>{D().coll=e.target.checked;save();renderExp()};
 ['#xNiv','#xRes','#xCot','#xNom','#xSur','#xOuv'].forEach(s=>$(s).addEventListener('change',renderExp));$('#xTit').addEventListener('input',()=>{$('#prev').innerHTML=planSVG()});
 function tabRows(html){const c=(x,on)=>on?fmt(x):html?`<span style="color:#9ca3af">(${fmt(x)})</span>`:'('+fmt(x)+')';const T=totaux();
- const rows=T.L.map(({p,s})=>[p.niv,p.nom+(p.douteux?' *':''),s.type,fmt(s.area),s.deds>0.0005?fmt(s.deds):'',c(s.hab,s.inC),c(s.hab,s.inB),c(s.hab,s.inD),c(s.sdp,s.inS),isFinite(num(p.hsp))?fmt(num(p.hsp)):'',(()=>{const f=(p.ouv||[]).filter(o=>o.type==='fenetre').reduce((s,o)=>s+ouvS(o),0);return f?fmt(f):''})()]);
- if(T.cl>0.0005)rows.push(['','Cloisons intérieures','','','','','','',fmt(T.cl),'','']);if(T.ab>0)rows.push(['','Abattement 10 % (collectif)','','','','','','','−'+fmt(T.ab),'','']);
- rows.push(['','Total','','','',fmt(T.C),fmt(T.B),fmt(T.D),fmt(T.SdP),'','']);return rows}
+ const rows=T.L.map(({p,s})=>{const pl=plafond(p);return[p.niv,p.nom+(p.douteux?' *':''),s.type,fmt(s.area),s.deds>0.0005?fmt(s.deds):'',c(s.hab,s.inC),c(s.hab,s.inB),c(s.hab,s.inD),c(s.sdpc,s.inS),pl?fmt(pl.rampant):'',pl?fmt(pl.plat):'',isFinite(num(p.hsp))?fmt(num(p.hsp)):'',(()=>{const f=(p.ouv||[]).filter(o=>o.type==='fenetre').reduce((s,o)=>s+ouvS(o),0);return f?fmt(f):''})()]});
+ if(T.ab>0)rows.push(['','Abattement 10 % (collectif)','','','','','','','−'+fmt(T.ab),'','','','']);
+ rows.push(['','Total','','','',fmt(T.C),fmt(T.B),fmt(T.D),fmt(T.SdP),'','','','']);return rows}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const fname=ext=>(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+(($('#xNiv').value&&$('#xNiv').value!=='*')?'_'+$('#xNiv').value.replace(/\W+/g,''):'')+ext;
 function pngBlob(){return new Promise((res,rej)=>{const svg=planSVG(),img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('PNG')),'image/png')};img.onerror=()=>rej(new Error('image'));img.src=u})}
@@ -688,8 +716,8 @@ $('#xPng').onclick=async()=>{if(!await imgOpts('Télécharger'))return;try{dl(aw
 $('#xSvg').onclick=async()=>{if(!await imgOpts('Télécharger'))return;dl(new Blob([planSVG()],{type:'image/svg+xml'}),fname('.svg'))};
 $('#xCopy').onclick=async()=>{if(!await imgOpts('Copier'))return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob()})]);toast('Image copiée : collez-la dans Liciel')}catch(e){toast('Copie impossible ici : utilisez le PNG')}};
 $('#xPdf').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Fenêtre bloquée : autorisez les pop-ups');return}const svg=planSVG(true).replace(/ width="\d+" height="\d+"/,'');w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('#xTit').value)}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}svg{width:100%;height:auto;max-height:188mm}</style></head><body>${svg}<script>onload=()=>setTimeout(()=>print(),200)<\/script></body></html>`);w.document.close()};
-$('#xTsv').onclick=async()=>{const t=[['Niveau','Pièce','Type','Sol (m²)','Déductions (m²)','Carrez (m²)','Habitable / Boutin (m²)','DPE (m²)','Surface de plancher (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Tableau copié')}catch(e){toast('Copie impossible')}};
-$('#xCsv').onclick=()=>{const t='﻿'+[['Niveau','Pièce','Type','Sol (m²)','Déductions (m²)','Carrez (m²)','Habitable / Boutin (m²)','DPE (m²)','Surface de plancher (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');dl(new Blob([t],{type:'text/csv'}),fname('.csv'))};
+$('#xTsv').onclick=async()=>{const t=[['Niveau','Pièce','Type','Sol (m²)','Déductions (m²)','Carrez (m²)','Habitable / Boutin (m²)','DPE (m²)','Surface de plancher (m²)','Rampants (m²)','Plafond plat (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Tableau copié')}catch(e){toast('Copie impossible')}};
+$('#xCsv').onclick=()=>{const t='﻿'+[['Niveau','Pièce','Type','Sol (m²)','Déductions (m²)','Carrez (m²)','Habitable / Boutin (m²)','DPE (m²)','Surface de plancher (m²)','Rampants (m²)','Plafond plat (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');dl(new Blob([t],{type:'text/csv'}),fname('.csv'))};
 $('#xJson').onclick=()=>dl(new Blob([JSON.stringify({app:'releve-plans',v:1,dossier:D()},null,1)],{type:'application/json'}),(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+'.json');
 
 /* ---------- démarrage ---------- */
