@@ -81,7 +81,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.2</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.3</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -182,6 +182,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <h2>Surfaces pour le module Mesurage</h2>
     <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Type</th><th>Sol (m²)</th><th>Déductions (m²)</th><th>Carrez (m²)</th><th>Habitable / Boutin (m²)</th><th>DPE (m²)</th><th>Surface de plancher (m²)</th><th>Rampants (m²)</th><th>Plafond plat (m²)</th><th>HSP (m)</th><th>Fenêtres (m²)</th></tr></thead><tbody id="xTab"></tbody></table></div>
     <p class="muted">Les valeurs entre parenthèses, en gris, ne sont pas comptées dans le total : elles sont données pour information.</p>
+    <div class="row"><label class="ck"><input type="checkbox" id="xSdpBas">Surface de plancher : déduire les parties de hauteur ≤ 1,80 m (lecture stricte de l'art. R.111-22, 3° du Code de l'urbanisme)</label></div>
     <div class="row"><label class="ck"><input type="checkbox" id="xColl">Logement collectif desservi par des parties communes intérieures (surface de plancher : caves exclues et abattement de 10 %)</label></div>
     <div id="xAlert"></div>
     <div class="row"><button class="b sec" id="xTsv" type="button">Copier le tableau</button><button class="b sec" id="xCsv" type="button">Télécharger en CSV</button></div>
@@ -290,7 +291,7 @@ function sdpShare(p){if(p.x==null||!S(p).inS)return 0;const rooms=levelRooms(p.n
   const d=-dot(sub(wa.a,wb.a),nB);if(d<0.005||d>0.6)return;const pr=v=>dot(sub(v,wb.a),ub),o=Math.min(wb.len,Math.max(pr(wa.a),pr(wa.b)))-Math.max(0,Math.min(pr(wa.a),pr(wa.b)));if(o>0.02)s+=o*d/2})})});return s}
 function S(p){const g=geom(p),T=TYPES[p.type]||TYPES.vie,Z=p.zones||[],sum=k=>Z.filter(z=>z.k===k).reduce((s,z)=>s+zS(z),0);
  const area=g.area,ramp=rampD(p,g),trem=sum('tremie'),bas=sum('bas'),gaine=sum('gaine'),esca=sum('escalier'),ded=num(p.ded)||0;
- const hab=Math.max(0,area-ramp-trem-bas-gaine-esca-ded),sdp=Math.max(0,area-ramp-trem-bas-ded);
+ const hab=Math.max(0,area-ramp-trem-bas-gaine-esca-ded),sdp=Math.max(0,area-trem-(D()?.sdpBas?ramp+bas+ded:0));
  const coll=!!D()?.coll;let inC=!!T[1],why='';if(inC&&p.frac&&hab<8){inC=false;why='lot < 8 m²'}
  const inS=!!T[4]&&!(coll&&p.type==='cave');
  return{area,ramp,trem,bas,gaine,ded,deds:area-hab,hab,sdp,inC,inB:!!T[2],inD:!!T[3],inS,why,type:T[0]}}
@@ -495,7 +496,7 @@ $('#rFrac').onchange=e=>{const p=R();if(!p)return;p.frac=e.target.checked;save()
 $('#rDout').onchange=e=>{const p=R();if(!p)return;p.douteux=e.target.checked;save();kpis()};
 const vv=(x,on)=>on?`<b>${fmt(x)}</b>`:`<span style="color:#9ca3af">(${fmt(x)})</span>`;
 function surfCard(){const p=R(),el=$('#rSurf');if(!p||!geom(p).closed){el.innerHTML='<span class="muted">Les surfaces s\'affichent quand la pièce est fermée.</span>';return}const s=S(p),cl=sdpShare(p),pl=plafond(p);
- el.innerHTML=`<div class="muted" style="margin-bottom:4px">${esc(s.type)} · sol ${fmt(s.area)} m²${s.deds>0.0005?' · déductions '+fmt(s.deds)+' m²':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px"><div>Carrez<br>${vv(s.hab,s.inC)}${s.why?` <small style="color:#BE4D25">${s.why}</small>`:''}</div><div>Habitable (Boutin)<br>${vv(s.hab,s.inB)}</div><div>DPE<br>${vv(s.hab,s.inD)}</div><div>Surface de plancher<br>${vv(s.sdp+cl,s.inS)} <small class="muted">${cl>0.0005?'dont '+fmt(cl)+' m² de cloisons':'cloisons ajoutées après assemblage'}</small>${s.ramp+s.bas+s.ded>0.0005?`<br><small class="muted">hors ${fmt(s.ramp+s.bas+s.ded)} m² sous 1,80 m (C. urb. R.111-22, 3°)</small>`:''}</div></div>${pl?`<div class="muted" style="margin-top:6px">Plafond : rampants <b>${fmt(pl.rampant)} m²</b> (surface en pente) · plafond plat <b>${fmt(pl.plat)} m²</b></div>`:''}`}
+ el.innerHTML=`<div class="muted" style="margin-bottom:4px">${esc(s.type)} · sol ${fmt(s.area)} m²${s.deds>0.0005?' · déductions '+fmt(s.deds)+' m²':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px"><div>Carrez<br>${vv(s.hab,s.inC)}${s.why?` <small style="color:#BE4D25">${s.why}</small>`:''}</div><div>Habitable (Boutin)<br>${vv(s.hab,s.inB)}</div><div>DPE<br>${vv(s.hab,s.inD)}</div><div>Surface de plancher<br>${vv(s.sdp+cl,s.inS)} <small class="muted">${cl>0.0005?'dont '+fmt(cl)+' m² de cloisons':'cloisons ajoutées après assemblage'}</small>${s.ramp+s.bas+s.ded>0.0005?`<br><small class="muted">${D().sdpBas?'hors':'dont'} ${fmt(s.ramp+s.bas+s.ded)} m² sous 1,80 m</small>`:''}</div></div>${pl?`<div class="muted" style="margin-top:6px">Plafond : rampants <b>${fmt(pl.rampant)} m²</b> (surface en pente) · plafond plat <b>${fmt(pl.plat)} m²</b></div>`:''}`}
 function zList(){const p=R(),g=geom(p),R0=p.ramp||{},Z=p.zones||[];let h='';
  Object.keys(R0).forEach(i=>{const r=R0[i],c=rampCalc(r);h+=`<div class="ouv"><span><b>Rampant</b> · mur ${+i+1} · ${r.r?`mur bas ${fmt(num(r.hm))} m, rampant ${fmt(num(r.r))} m, plafond ${fmt(num(r.H))} m → `:''}${c.err?`<span style="color:#BE4D25">${c.err}</span>`:!isFinite(c.d)?'pièce entière sous 1,80 m':`1,80 m à <b>${fmt(c.d)} m</b> du mur`}</span><span class="row" style="margin:0"><button class="b sec sm" data-re="${i}" type="button">Modifier</button><button class="b warn sm" data-rx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
  Z.forEach((z,i)=>{h+=`<div class="ouv"><span><b>${ZK[z.k]}</b> · ${fmt(num(z.L))} × ${fmt(num(z.l))} m = ${fmt(zS(z))} m² · mur ${z.w+1}</span><span class="row" style="margin:0"><button class="b sec sm" data-ze="${i}" type="button">Modifier</button><button class="b warn sm" data-zx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
@@ -701,12 +702,13 @@ function renderExp(){const d=D();$('#expEmpty').hidden=!!d;$('#expBody').hidden=
  if(!$('#xTit').value||$('#xTit').dataset.d!==d.id){$('#xTit').value=d.nom+(d.adr?' – '+d.adr:'');$('#xTit').dataset.d=d.id}
  $('#prev').innerHTML=N.length?planSVG():'<p class="muted">Aucune pièce fermée à exporter.</p>';
  const rows=tabRows(true),nr=rows.length;$('#xTab').innerHTML=rows.map((r,i)=>`<tr${i===nr-1?' style="font-weight:700"':''}>${r.map(c=>`<td>${String(c).startsWith('<span')?c:esc(c)}</td>`).join('')}</tr>`).join('');
- $('#xColl').checked=!!d.coll;const T=totaux(),A=[];if(T.L.some(x=>TYPES[x.p.type||'vie'][1])&&T.C<8)A.push(`Surface Carrez totale inférieure à 8 m² (${fmt(T.C)} m²) : lot non soumis à la loi Carrez.`);
+ $('#xColl').checked=!!d.coll;$('#xSdpBas').checked=!!d.sdpBas;const T=totaux(),A=[];if(T.L.some(x=>TYPES[x.p.type||'vie'][1])&&T.C<8)A.push(`Surface Carrez totale inférieure à 8 m² (${fmt(T.C)} m²) : lot non soumis à la loi Carrez.`);
  T.L.filter(x=>x.s.why).forEach(x=>A.push(`« ${esc(x.p.nom)} » : fraction de lot de ${fmt(x.s.hab)} m², non comptée en Carrez (moins de 8 m²).`));
  if(T.dout>0)A.push(`Éléments douteux (*) : Carrez <b>${fmt(T.C-T.dout)} m²</b> sans eux, <b>${fmt(T.C)} m²</b> avec. À présenter en double sur l'attestation.`);
  if(T.cl>0)A.push(`Surface de plancher : elle comprend ${fmt(T.cl)} m² de cloisons intérieures, calculés d'après l'assemblage (chaque pièce prend la moitié de ses cloisons). Murs de façade non comptés.`);
  $('#xAlert').innerHTML=A.map(a=>`<div class="hint acc" style="margin-top:6px">${a}</div>`).join('')}
 $('#xColl').onchange=e=>{D().coll=e.target.checked;save();renderExp()};
+$('#xSdpBas').onchange=e=>{D().sdpBas=e.target.checked;save();renderExp()};
 ['#xNiv','#xRes','#xCot','#xNom','#xSur','#xOuv'].forEach(s=>$(s).addEventListener('change',renderExp));$('#xTit').addEventListener('input',()=>{$('#prev').innerHTML=planSVG()});
 function tabRows(html){const c=(x,on)=>on?fmt(x):html?`<span style="color:#9ca3af">(${fmt(x)})</span>`:'('+fmt(x)+')';const T=totaux();
  const rows=T.L.map(({p,s})=>{const pl=plafond(p);return[p.niv,p.nom+(p.douteux?' *':''),s.type,fmt(s.area),s.deds>0.0005?fmt(s.deds):'',c(s.hab,s.inC),c(s.hab,s.inB),c(s.hab,s.inD),c(s.sdpc,s.inS),pl?fmt(pl.rampant):'',pl?fmt(pl.plat):'',isFinite(num(p.hsp))?fmt(num(p.hsp)):'',(()=>{const f=(p.ouv||[]).filter(o=>o.type==='fenetre').reduce((s,o)=>s+ouvS(o),0);return f?fmt(f):''})()]});
