@@ -81,7 +81,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v3.2</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.0</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -97,6 +97,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
       <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises (diagonales depuis le coin A), et « Mettre à l'échelle » si un seul mur est mesuré. Touchez un mur (sur le croquis ou dans le tableau) pour le sélectionner : chaque mesure s'y range et l'appli passe au mur suivant.</li>
       <li>Le dernier mur peut être mesuré (contrôle de fermeture) ou laissé au calcul (trait orange).</li>
       <li><b>Assemblage</b> : déplacez les pièces au doigt ; avec « Aimant », elles se collent toutes seules à la pièce voisine (épaisseur de cloison respectée). Les portes d'une pièce apparaissent aussi sur la pièce voisine. Pour un placement précis : « Accoler » : touchez le mur de la pièce à placer, puis le mur de la pièce voisine. L'épaisseur de cloison est respectée, et vous pouvez choisir l'épaisseur de ce mur précis (ex. 20 cm pour un mur porteur) dans le panneau qui s'affiche.</li>
+      <li><b>Surfaces</b> : choisissez le type de local de chaque pièce : l'appli sait alors si elle compte en Carrez, en habitable (Boutin), au DPE et en surface de plancher. Les déductions (rampant sous 1,80 m, trémie, zone basse, gaine) se dessinent sur le croquis. Pour un rampant, mesurez la hauteur du mur bas, la longueur du rampant et la hauteur sous plafond : la ligne des 1,80 m est calculée.</li>
       <li><b>Export</b> : image PNG à importer dans le module Plan de Liciel (fond de carte ou « Importer une image copiée »), PDF, et tableau des surfaces à reporter dans le module Mesurage.</li>
       <li>Les données restent sur l'appareil. Pour passer du téléphone au PC : Export, puis « Exporter le dossier (.json) ».</li>
     </ol>
@@ -112,13 +113,14 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
       <label>Nom de la pièce<input id="rNom" list="noms"></label>
       <label>Niveau<input id="rNiv" list="nivs"></label>
       <label>Hauteur s/plafond (m)<input id="rHsp" class="len" inputmode="decimal"></label>
-      <label>Surface à déduire (m²)<input id="rDed" inputmode="decimal" placeholder="ex. &lt; 1,80 m"></label>
+      <label>Autre surface &lt; 1,80 m (m²)<input id="rDed" inputmode="decimal" placeholder="saisie directe"></label>
     </div>
+    <div class="row" style="margin-top:0"><label style="flex:1;min-width:220px">Type de local<select id="rType"></select></label><label class="ck"><input type="checkbox" id="rFrac">Local séparé du lot (fraction de lot)</label><label class="ck"><input type="checkbox" id="rDout">Élément douteux pour la Carrez (mezzanine, cumulus…)</label></div>
     <p class="muted" id="rCree" style="margin:0 0 6px"></p>
     <div class="row"><button class="b sec sm" id="drawBtn" type="button">✎ Dessiner la pièce</button><button class="b sec sm" id="scaleBtn" type="button">Mettre à l'échelle…</button><label class="ck"><input type="checkbox" id="rTri">Triangulation</label><button class="b sec sm" id="impRooms" type="button">Récupérer des pièces…</button></div>
     <div id="drawBar" class="hint acc" hidden><b>Dessin :</b> touchez les coins de la pièce dans l'ordre, puis touchez le premier coin pour fermer. Les traits s'alignent tout seuls à l'horizontale et à la verticale.<div class="row"><button class="b sec sm" id="drawUndo" type="button">Annuler le point</button><button class="b sm" id="drawEnd" type="button">Terminer</button><button class="b warn sm" id="drawCancel" type="button">Abandonner</button></div></div>
     <svg id="sk" class="view"></svg>
-    <div class="kpi"><div><small>Surface</small><strong id="kS">–</strong></div><div><small>Périmètre</small><strong id="kP">–</strong></div><div id="kFbox"><small>Fermeture</small><strong id="kF">–</strong></div></div>
+    <div class="kpi"><div><small>Surface habitable</small><strong id="kS">–</strong></div><div><small>Périmètre</small><strong id="kP">–</strong></div><div id="kFbox"><small>Fermeture</small><strong id="kF">–</strong></div></div>
     <div class="card">
       <div class="muted" style="margin-bottom:6px"><span id="dirTxt">Direction du prochain mur :</span> <b id="turnLbl"></b></div>
       <div class="turns"><button class="b sec" data-t="-90" type="button">↰ Gauche</button><button class="b sec" data-t="90" type="button">Droite ↱</button><button class="b sec" data-t="x" type="button">Angle…</button></div>
@@ -131,6 +133,10 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <div id="diags"></div>
     <h3>Portes et fenêtres</h3>
     <div id="ouvList"></div>
+    <h3>Déductions</h3>
+    <div class="row"><button class="b sec sm" id="zRamp" type="button">+ Rampant (1,80 m)</button><button class="b sec sm" data-zk="tremie" type="button">+ Trémie / vide</button><button class="b sec sm" data-zk="bas" type="button">+ Zone &lt; 1,80 m</button><button class="b sec sm" data-zk="gaine" type="button">+ Gaine / conduit / poteau</button></div>
+    <div id="zList"></div>
+    <div id="rSurf" class="card"></div>
     <p class="muted">Rotation : +90 = à droite, −90 = à gauche, 0 = tout droit (ex. 45 pour un pan coupé).</p>
   </div>
 </section>
@@ -174,7 +180,10 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <div class="row"><button class="b" id="xPng" type="button">Télécharger le PNG</button><button class="b sec" id="xCopy" type="button">Copier l'image (pour Liciel)</button><button class="b sec" id="xPdf" type="button">Imprimer / PDF</button><button class="b sec" id="xSvg" type="button">SVG</button></div>
     <p class="muted">Dans Liciel, module Plan, sous-onglet Fond : « Ajouter un fond de carte » avec le PNG, ou « Importer une image copiée dans le presse-papier de Windows » après « Copier l'image ».</p>
     <h2>Surfaces pour le module Mesurage</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Surface (m²)</th><th>Déduction (m²)</th><th>Retenue (m²)</th><th>HSP (m)</th><th>Fenêtres (m²)</th></tr></thead><tbody id="xTab"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Type</th><th>Sol (m²)</th><th>Déductions (m²)</th><th>Carrez (m²)</th><th>Habitable / Boutin (m²)</th><th>DPE (m²)</th><th>Surface de plancher (m²)</th><th>HSP (m)</th><th>Fenêtres (m²)</th></tr></thead><tbody id="xTab"></tbody></table></div>
+    <p class="muted">Les valeurs entre parenthèses, en gris, ne sont pas comptées dans le total : elles sont données pour information.</p>
+    <div class="row"><label class="ck"><input type="checkbox" id="xColl">Logement collectif desservi par des parties communes intérieures (surface de plancher : caves exclues et abattement de 10 %)</label></div>
+    <div id="xAlert"></div>
     <div class="row"><button class="b sec" id="xTsv" type="button">Copier le tableau</button><button class="b sec" id="xCsv" type="button">Télécharger en CSV</button></div>
     <h2>Sauvegarde</h2>
     <div class="row"><button class="b sec" id="xJson" type="button">Exporter le dossier (.json)</button></div>
@@ -245,7 +254,37 @@ function centroid(P){const A=sArea(P);if(Math.abs(A)<1e-6){return P.reduce((s,q)
 function bounds(rooms){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;rooms.forEach(p=>wgeom(p).wp.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}));if(x0>x1)return{x0:0,y0:0,x1:4,y1:3};return{x0,y0,x1,y1}}
 function ptSeg(p,a,b){const v=sub(b,a),w=sub(p,a),L=dot(v,v)||1;const t=Math.max(0,Math.min(1,dot(w,v)/L));return Math.hypot(p[0]-a[0]-t*v[0],p[1]-a[1]-t*v[1])}
 function inPoly(p,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-const surfRet=p=>Math.max(0,geom(p).area-(num(p.ded)||0));
+/* ---------- surfaces réglementaires ---------- */
+const TYPES={vie:['Pièce de vie ou de service',1,1,1,1],verch:['Véranda chauffée',1,0,1,1],vernc:['Véranda non chauffée, loggia fermée',1,0,0,1],combA:['Grenier, combles aménageables non aménagés',1,0,0,1],combN:['Combles non aménageables',1,0,0,0],remise:['Remise, cellier, débarras',1,0,0,1],cave:['Cave, sous-sol',0,0,0,1],garage:['Garage, parking',0,0,0,0],ext:['Balcon, terrasse, loggia ouverte',0,0,0,0]};
+const ZK={tremie:'Trémie / vide',bas:'Zone < 1,80 m',gaine:'Gaine / conduit / poteau'};
+function rampCalc(r){const hm=num(r.hm),L=num(r.r),H=num(r.H);if(num(r.d)>=0&&!(L>0))return{d:num(r.d)};
+ if(!(hm>=0&&L>0&&H>0))return{err:'Saisissez les 3 cotes'};const dv=H-hm;if(dv<=0)return{err:'Le plafond doit être plus haut que le mur bas'};if(L<=dv)return{err:'Le rampant doit être plus long que la différence de hauteur ('+fmt(dv)+' m)'};
+ const dep=Math.sqrt(L*L-dv*dv);if(hm>=1.8)return{d:0,dep,msg:'Mur bas ≥ 1,80 m : rien à déduire'};if(H<=1.8)return{d:Infinity,dep,msg:'Plafond sous 1,80 m : toute la pièce est à exclure'};
+ return{d:dep*(1.8-hm)/dv,dep}}
+function rampD(p,g){g=g||geom(p);const R=p.ramp||{};const ks=Object.keys(R).filter(i=>g.walls[+i]&&rampCalc(R[i]).d>0);if(!ks.length||!g.closed)return 0;
+ const P=g.poly,n=P.length,sg=Math.sign(sArea(P))||1,ds=P.map((_,i)=>{const c=R[i]?rampCalc(R[i]).d:0;return c>0?c:0});if(ds.some(d=>!isFinite(d)))return g.area;
+ const L=P.map((a,i)=>{const b=P[(i+1)%n],u=unit(sub(b,a)),nn=[-u[1]*sg,u[0]*sg];return{p:[a[0]+nn[0]*ds[i],a[1]+nn[1]*ds[i]],u}});
+ const Q=P.map((_,i)=>{const A=L[(i-1+n)%n],B=L[i],cr=A.u[0]*B.u[1]-A.u[1]*B.u[0];if(Math.abs(cr)<1e-9)return B.p;const t=((B.p[0]-A.p[0])*B.u[1]-(B.p[1]-A.p[1])*B.u[0])/cr;return[A.p[0]+A.u[0]*t,A.p[1]+A.u[1]*t]});
+ const a2=sArea(Q);if(Math.sign(a2)!==sg)return g.area;return Math.max(0,Math.min(g.area,g.area-Math.abs(a2)))}
+const zS=z=>(num(z.L)||0)*(num(z.l)||0);
+function S(p){const g=geom(p),T=TYPES[p.type]||TYPES.vie,Z=p.zones||[],sum=k=>Z.filter(z=>z.k===k).reduce((s,z)=>s+zS(z),0);
+ const area=g.area,ramp=rampD(p,g),trem=sum('tremie'),bas=sum('bas'),gaine=sum('gaine'),ded=num(p.ded)||0;
+ const hab=Math.max(0,area-ramp-trem-bas-gaine-ded),sdp=Math.max(0,area-ramp-trem-bas-ded);
+ const coll=!!D()?.coll;let inC=!!T[1],why='';if(inC&&p.frac&&hab<8){inC=false;why='lot < 8 m²'}
+ const inS=!!T[4]&&!(coll&&p.type==='cave');
+ return{area,ramp,trem,bas,gaine,ded,deds:area-hab,hab,sdp,inC,inB:!!T[2],inD:!!T[3],inS,why,type:T[0]}}
+const surfRet=p=>S(p).hab;
+/* cloisons intérieures entre pièces voisines (comptées dans la surface de plancher) */
+function cloisons(rooms){let s=0;const G=rooms.filter(p=>p.x!=null).map(p=>({p,g:wgeom(p),w:S(p).inS?1:0}));
+ for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const A=G[i],B=G[j],f=(A.w+B.w)/2;if(!f)continue;
+  A.g.ww.forEach(wa=>{const u=unit(sub(wa.b,wa.a)),nA=inward(A.g,wa);B.g.ww.forEach(wb=>{const ub=unit(sub(wb.b,wb.a));if(Math.abs(ub[0]*u[1]-ub[1]*u[0])>0.03)return;const nB=inward(B.g,wb);if(dot(nA,nB)>-0.9)return;
+   const d=-dot(sub(wa.a,wb.a),nB);if(d<0.005||d>0.6)return;const pr=v=>dot(sub(v,wb.a),ub),o=Math.min(wb.len,Math.max(pr(wa.a),pr(wa.b)))-Math.max(0,Math.min(pr(wa.a),pr(wa.b)));if(o>0.02)s+=o*d*f})})}
+ return s}
+function totaux(){const d=D(),P=d.pieces.filter(p=>geom(p).closed),L=P.map(p=>({p,s:S(p)}));const t=k=>L.reduce((a,x)=>a+(x.s['in'+k]?x.s[k==='S'?'sdp':'hab']:0),0);
+ const C=t('C'),B=t('B'),Dp=t('D'),S0=t('S');let cl=0;nivs().forEach(n=>cl+=cloisons(levelRooms(n)));
+ const habS=L.reduce((a,x)=>a+(x.s.inS&&x.s.inB?x.s.sdp:0),0),ab=d.coll?0.1*(habS+cl*(habS/(S0||1))):0;
+ const dout=L.filter(x=>x.p.douteux&&x.s.inC).reduce((a,x)=>a+x.s.hab,0);
+ return{C,B,D:Dp,S0,cl,ab,SdP:Math.max(0,S0+cl-ab),dout,L}}
 
 /* ---------- dessin SVG (unités : mètres) ---------- */
 function roomSVG(p,o={}){
@@ -253,6 +292,11 @@ function roomSVG(p,o={}){
 const Ly=o.layer,F=!Ly||Ly==="fill",Mn=!Ly||Ly==="main",Tx=!Ly||Ly==="text";
  if(F&&g.closed)s+=`<polygon points="${g.wp.map(q=>q.map(v=>v.toFixed(3)).join(',')).join(' ')}" fill="${o.sel?'#cfe6d8':'#eef5f1'}"/>`;
 if(Mn)g.ww.forEach(w=>{const hl=o.hl===w.i||(Array.isArray(o.hl)&&o.hl.includes(w.i)),dash=w.calc||w.est;s+=`<line x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" stroke="${hl?(o.hlc||'#F2C84B'):w.calc?'#BE4D25':w.est?'#9ca3af':'#1F2937'}" stroke-width="${(hl?0.12:0.06)*k}" stroke-linecap="square"${dash?` stroke-dasharray="${0.15*k} ${0.1*k}"`:''}/>`});
+if(Mn&&o.ded!==false&&g.closed){const R=p.ramp||{};Object.keys(R).forEach(i=>{const w=g.ww[+i];if(!w)return;let dd=rampCalc(R[i]).d;if(!(dd>0))return;const ni=inward(g,w);if(!isFinite(dd))dd=0.3;
+  const A2=[w.a[0]+ni[0]*dd,w.a[1]+ni[1]*dd],B2=[w.b[0]+ni[0]*dd,w.b[1]+ni[1]*dd];s+=`<polygon points="${[w.a,w.b,B2,A2].map(q=>q.join(',')).join(' ')}" fill="#BE4D25" fill-opacity="0.16"/><line x1="${A2[0]}" y1="${A2[1]}" x2="${B2[0]}" y2="${B2[1]}" stroke="#BE4D25" stroke-width="${0.025*k}" stroke-dasharray="${0.12*k} ${0.06*k}"/>`});
+  (p.zones||[]).forEach(z=>{const w=g.ww[z.w];if(!w)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),o1=num(z.o)||0,e1=num(z.e)||0,L1=num(z.L)||0,l1=num(z.l)||0;if(!(L1>0&&l1>0))return;
+   const at=(a,b)=>[w.a[0]+u[0]*a+ni[0]*b,w.a[1]+u[1]*a+ni[1]*b],Q=[at(o1,e1),at(o1+L1,e1),at(o1+L1,e1+l1),at(o1,e1+l1)],col=z.k==='gaine'?'#6b7280':'#BE4D25';
+   s+=`<polygon points="${Q.map(q=>q.join(',')).join(' ')}" fill="${col}" fill-opacity="${z.k==='tremie'?0.08:0.18}" stroke="${col}" stroke-width="${0.02*k}"/>`;if(z.k==='tremie')s+=`<path d="M${Q[0]}L${Q[2]}M${Q[1]}L${Q[3]}" stroke="${col}" stroke-width="${0.02*k}"/>`})}
 if(Mn&&o.ouv!==false)(p.ouv||[]).forEach(op=>{const w=g.ww[op.w];if(!w)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),o1=num(op.o)||0,l=num(op.l)||0.8;
   const P1=[w.a[0]+u[0]*o1,w.a[1]+u[1]*o1],P2=[P1[0]+u[0]*l,P1[1]+u[1]*l];
   s+=`<line x1="${P1[0]}" y1="${P1[1]}" x2="${P2[0]}" y2="${P2[1]}" stroke="#fff" stroke-width="${0.09*k}"/>`;
@@ -298,9 +342,9 @@ $('#rTri').onchange=e=>{const p=R();if(!p)return;p.tri=e.target.checked;p.diag=p
 function fillRoomSel(){const d=D();$('#roomSel').innerHTML=d.pieces.map(p=>`<option value="${p.id}"${p.id===roomId?' selected':''}>${esc(p.niv)} · ${esc(p.nom)} (${fmt(surfRet(p))} m²)</option>`).join('')}
 function renderRel(){const d=D();$('#relEmpty').hidden=!!d;$('#relBody').hidden=!d;if(!d)return;
  if(!R())roomId=d.pieces[0]?.id||null;if(!R()){newRoom();return}
- const p=R();fillRoomSel();$('#rNom').value=p.nom;$('#rNiv').value=p.niv;$('#rHsp').value=p.hsp;$('#rDed').value=p.ded;$('#rTri').checked=!!p.tri;$('#rCree').textContent=p.cree?'Pièce créée le '+dh(p.cree):'';
+ const p=R();fillRoomSel();$('#rNom').value=p.nom;$('#rNiv').value=p.niv;$('#rHsp').value=p.hsp;$('#rDed').value=p.ded;$('#rTri').checked=!!p.tri;$('#rType').value=p.type||'vie';$('#rFrac').checked=!!p.frac;$('#rDout').checked=!!p.douteux;$('#rCree').textContent=p.cree?'Pièce créée le '+dh(p.cree):'';
  $('#drawBar').hidden=drawPts==null;
- drawSk();kpis();murTable();diagTable();ouvList();turnUI()}
+ drawSk();kpis();murTable();diagTable();ouvList();zList();turnUI()}
 const nextEst=p=>p.murs.findIndex(m=>m.est);
 let act=null,actRoom=null;
 function tgt(p){if(actRoom!==p.id)act=null;if(act!=null&&act<p.murs.length)return act;return nextEst(p)}
@@ -334,7 +378,7 @@ $('#undo').onclick=()=>{const p=R();if(!p?.murs.length)return;const drawn=p.murs
  else{p.murs.pop();p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length)}save();renderRel()};
 $('#rect').onclick=async()=>{const p=R();const r=await ask('Pièce rectangulaire',`<div class="grid"><label>Longueur (m)<input name="L" class="len" inputmode="decimal"></label><label>Largeur (m)<input name="W" class="len" inputmode="decimal"></label></div>${p.murs.length?'<p class="hint acc">Les murs déjà saisis seront remplacés.</p>':''}`,[{l:'Annuler',c:'sec'},{l:'Créer',v:1}]);if(!r)return;const L=num(r.vals.L),W=num(r.vals.W);if(!(L>0&&W>0)){toast('Dimensions invalides');return}p.murs=[{l:L,t:0},{l:W,t:90},{l:L,t:90},{l:W,t:90}];p.a0=0;p.ouv=[];p.diag={};save();renderRel()};
 $('#delRoom').onclick=async()=>{const p=R();const r=await ask('Supprimer la pièce ?',`<p>« ${esc(p.nom)} » sera supprimée du dossier.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;const d=D();d.pieces=d.pieces.filter(x=>x!==p);roomId=d.pieces[0]?.id||null;save();renderRel()};
-function kpis(){const p=R();if(!p)return;const g=geom(p);$('#kS').textContent=g.closed?fmt(surfRet(p))+' m²':'–';$('#kP').textContent=g.closed?fmt(g.perim)+' m':'–';
+function kpis(){const p=R();if(!p)return;const g=geom(p);surfCard();$('#kS').textContent=g.closed?fmt(surfRet(p))+' m²':'–';$('#kP').textContent=g.closed?fmt(g.perim)+' m':'–';
  const ne=p.murs.filter(m=>m.est).length;let f='–',bad=false;
  if(g.tri==='ok')f='triangulée';else if(ne){f=ne+' mur(s) à coter';bad=true}else if(p.murs.length>=3){if(!g.calc)f='écart '+Math.round(g.gap*100)+' cm';else{f='dernier mur calculé : '+fmt(g.walls[g.walls.length-1].len)+' m';bad=true}}
  $('#kF').textContent=f;$('#kFbox').classList.toggle('bad',bad)}
@@ -410,6 +454,37 @@ function ouvList(){const p=R(),L=p.ouv||[];const tot=L.filter(o=>o.type==='fenet
  $$('[data-od]').forEach(b=>b.onclick=async()=>{const s=p.ouv[+b.dataset.od];const o=await ouvDlg({...s,o:''},'Dupliquer '+(s.type==='fenetre'?'la fenêtre':'la porte'),'Ajouter');if(!o)return;p.ouv.push(o);save();renderRel()})}
 $('#addOuv').onclick=async()=>{const p=R(),g=geom(p);if(!g.walls.length){toast('Relevez d\'abord les murs');return}
  const o=await ouvDlg({type:'porte',w:0,o:'',l:0.83,h:2.04},'Porte ou fenêtre','Ajouter');if(!o)return;p.ouv.push(o);save();renderRel()};
+/* ---------- type de local et déductions ---------- */
+$('#rType').innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('#rType').onchange=e=>{const p=R();if(!p)return;p.type=e.target.value;save();fillRoomSel();kpis()};
+$('#rFrac').onchange=e=>{const p=R();if(!p)return;p.frac=e.target.checked;save();kpis()};
+$('#rDout').onchange=e=>{const p=R();if(!p)return;p.douteux=e.target.checked;save();kpis()};
+const vv=(x,on)=>on?`<b>${fmt(x)}</b>`:`<span style="color:#9ca3af">(${fmt(x)})</span>`;
+function surfCard(){const p=R(),el=$('#rSurf');if(!p||!geom(p).closed){el.innerHTML='<span class="muted">Les surfaces s\'affichent quand la pièce est fermée.</span>';return}const s=S(p);
+ el.innerHTML=`<div class="muted" style="margin-bottom:4px">${esc(s.type)} · sol ${fmt(s.area)} m²${s.deds>0.0005?' · déductions '+fmt(s.deds)+' m²':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px"><div>Carrez<br>${vv(s.hab,s.inC)}${s.why?` <small style="color:#BE4D25">${s.why}</small>`:''}</div><div>Habitable (Boutin)<br>${vv(s.hab,s.inB)}</div><div>DPE<br>${vv(s.hab,s.inD)}</div><div>Surface de plancher<br>${vv(s.sdp,s.inS)} <small class="muted">hors cloisons</small></div></div>`}
+function zList(){const p=R(),g=geom(p),R0=p.ramp||{},Z=p.zones||[];let h='';
+ Object.keys(R0).forEach(i=>{const r=R0[i],c=rampCalc(r);h+=`<div class="ouv"><span><b>Rampant</b> · mur ${+i+1} · ${r.r?`mur bas ${fmt(num(r.hm))} m, rampant ${fmt(num(r.r))} m, plafond ${fmt(num(r.H))} m → `:''}${c.err?`<span style="color:#BE4D25">${c.err}</span>`:!isFinite(c.d)?'pièce entière sous 1,80 m':`1,80 m à <b>${fmt(c.d)} m</b> du mur`}</span><span class="row" style="margin:0"><button class="b sec sm" data-re="${i}" type="button">Modifier</button><button class="b warn sm" data-rx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
+ Z.forEach((z,i)=>{h+=`<div class="ouv"><span><b>${ZK[z.k]}</b> · ${fmt(num(z.L))} × ${fmt(num(z.l))} m = ${fmt(zS(z))} m² · mur ${z.w+1}</span><span class="row" style="margin:0"><button class="b sec sm" data-ze="${i}" type="button">Modifier</button><button class="b warn sm" data-zx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
+ const rd=g.closed?rampD(p,g):0;if(rd>0.0005)h+=`<p class="muted">Surface sous 1,80 m due aux rampants : <b>${fmt(rd)} m²</b></p>`;
+ $('#zList').innerHTML=h||'<p class="muted">Aucune déduction.</p>';
+ $$('[data-rx]').forEach(b=>b.onclick=()=>{delete p.ramp[b.dataset.rx];save();renderRel()});
+ $$('[data-re]').forEach(b=>b.onclick=()=>rampDlg(+b.dataset.re,true));
+ $$('[data-zx]').forEach(b=>b.onclick=()=>{p.zones.splice(+b.dataset.zx,1);save();renderRel()});
+ $$('[data-ze]').forEach(b=>b.onclick=()=>zoneDlg(Z[+b.dataset.ze].k,+b.dataset.ze))}
+async function rampDlg(wi,edit){const p=R(),g=geom(p);if(!g.closed){toast('Fermez d\'abord la pièce');return}p.ramp=p.ramp||{};if(wi==null){wi=tgt(p);if(!(wi>=0))wi=0}
+ const r0=p.ramp[wi]||{hm:'',r:'',H:p.hsp||''};
+ const pr=ask('Rampant : surface sous 1,80 m',`<label>Mur bas (côté rampant)<select name="w">${g.walls.map((w,i)=>`<option value="${i}"${i===wi?' selected':''}>Mur ${i+1} (${fmt(w.len)} m)</option>`).join('')}</select></label><div class="grid"><label>1. Hauteur du mur bas (m)<input name="hm" class="len" inputmode="decimal" value="${v2(r0.hm)}"></label><label>2. Longueur du rampant (m)<input name="r" class="len" inputmode="decimal" value="${v2(r0.r)}"></label><label>3. Hauteur sous plafond (m)<input name="H" class="len" inputmode="decimal" value="${v2(r0.H)}"></label></div><p id="rampRes" class="hint acc"></p><details><summary class="muted">Ou saisir directement la distance au sol entre le mur et la ligne des 1,80 m</summary><label>Distance (m)<input name="d" class="len" inputmode="decimal" value="${!r0.r&&r0.d!=null?v2(r0.d):''}"></label></details><p class="muted">Le rampant se mesure le long de la pente, du haut du mur bas jusqu'au plafond. Avec le Disto, les 3 mesures se rangent dans l'ordre.</p>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);
+ const B=$('#dlgB'),val=()=>({hm:num(B.querySelector('[name=hm]').value),r:num(B.querySelector('[name=r]').value),H:num(B.querySelector('[name=H]').value),d:num(B.querySelector('[name=d]').value)});
+ const upd=()=>{const c=rampCalc(val()),w=g.walls[+B.querySelector('[name=w]').value];$('#rampRes').innerHTML=c.err?c.err:!isFinite(c.d)?c.msg:`Ligne des 1,80 m à <b>${fmt(c.d)} m</b> du mur${c.dep?` (projection du rampant : ${fmt(c.dep)} m)`:''} · bande ≈ <b>${fmt(c.d*(w?.len||0))} m²</b>${c.msg?' · '+c.msg:''}`};
+ B.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',upd));upd();
+ const r=await pr;if(!r)return;const w=+r.vals.w,v={hm:num(r.vals.hm),r:num(r.vals.r),H:num(r.vals.H),d:num(r.vals.d)};const c=rampCalc(v);if(c.err&&!(v.d>=0)){toast(c.err);return}
+ if(edit&&w!==wi)delete p.ramp[wi];p.ramp[w]=v.r>0?{hm:v.hm,r:v.r,H:v.H}:{d:v.d};if(v.H>0&&!num(p.hsp))p.hsp=String(v.H).replace('.',',');save();renderRel()}
+$('#zRamp').onclick=()=>rampDlg();
+async function zoneDlg(k,idx){const p=R(),g=geom(p);if(!g.closed){toast('Fermez d\'abord la pièce');return}p.zones=p.zones||[];const z=idx!=null?p.zones[idx]:{k,w:Math.max(0,tgt(p)),o:'',e:'',L:'',l:''};
+ const pr=ask(ZK[k],`<div class="grid"><label>Longueur le long du mur (m)<input name="L" class="len" inputmode="decimal" value="${v2(z.L)}"></label><label>Largeur (m)<input name="l" class="len" inputmode="decimal" value="${v2(z.l)}"></label><label>Mur de repère<select name="w">${g.walls.map((w,i)=>`<option value="${i}"${i===z.w?' selected':''}>Mur ${i+1} (${fmt(w.len)} m)</option>`).join('')}</select></label><label>Distance depuis le début du mur (m)<input name="o" class="len" inputmode="decimal" value="${v2(z.o)}"></label><label>Distance depuis le mur (m, 0 = contre le mur)<input name="e" class="len" inputmode="decimal" value="${v2(z.e)}"></label></div><p class="muted">${k==='gaine'?'Déduite de la Carrez, de l\'habitable et du DPE ; comptée en surface de plancher.':'Déduite des 4 surfaces.'} Seules la longueur et la largeur comptent dans le calcul ; la position sert au croquis.</p>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);
+ const r=await pr;if(!r)return;const n={k,w:+r.vals.w,o:num(r.vals.o)||0,e:num(r.vals.e)||0,L:num(r.vals.L),l:num(r.vals.l)};if(!(n.L>0&&n.l>0)){toast('Longueur et largeur obligatoires');return}
+ if(idx!=null)p.zones[idx]=n;else p.zones.push(n);save();renderRel()}
+$$('[data-zk]').forEach(b=>b.onclick=()=>zoneDlg(b.dataset.zk));
 /* ---------- Bluetooth Disto ---------- */
 let lastFocus=null;document.addEventListener('focusin',e=>{if(e.target.matches('input.len')){lastFocus=e.target;$$('input.len.hot').forEach(i=>i.classList.remove('hot'));e.target.classList.add('hot')}});
 function onMeasure(m){m=Math.round(m*1000)/1000;navigator.vibrate?.(40);
@@ -420,7 +495,8 @@ function onMeasure(m){m=Math.round(m*1000)/1000;navigator.vibrate?.(40);
  if(!t){toast('Mesure reçue : '+fmt(m,3)+' m (aucun champ actif)');return}
  t.value=fmt(m,3);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));
  if(t.id==='len'&&$('#auto').checked)addWall();else toast('Mesure : '+fmt(m,3)+' m');
- if(t.id==='len')t.focus()}
+ if(t.id==='len')t.focus();
+ if(dlgOpen){const L=$$('#dlgB input.len').filter(i=>i.offsetParent),n=L[L.indexOf(t)+1];if(n){n.focus();n.select?.()}else t.focus()}}
 window.simulerMesure=onMeasure; // test sans Disto (console)
 function setBt(name){bt=name;const b=$('#btBtn');b.classList.toggle('on',!!name);b.textContent=name?'Disto : '+name:'Connecter le Disto'}
 $('#btBtn').onclick=async()=>{
@@ -590,9 +666,18 @@ function renderExp(){const d=D();$('#expEmpty').hidden=!!d;$('#expBody').hidden=
  const N=nivs().filter(x=>levelRooms(x).length);const cv=$('#xNiv').value;$('#xNiv').innerHTML=N.map(n=>`<option${n===cv?' selected':''}>${esc(n)}</option>`).join('')+(N.length>1?`<option value="*"${cv==='*'?' selected':''}>Tous les niveaux</option>`:'');
  if(!$('#xTit').value||$('#xTit').dataset.d!==d.id){$('#xTit').value=d.nom+(d.adr?' – '+d.adr:'');$('#xTit').dataset.d=d.id}
  $('#prev').innerHTML=N.length?planSVG():'<p class="muted">Aucune pièce fermée à exporter.</p>';
- const rows=tabRows();$('#xTab').innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+`<tr><td></td><td><b>Total</b></td><td></td><td></td><td><b>${fmt(d.pieces.reduce((a,p)=>a+surfRet(p),0))}</b></td><td></td><td></td></tr>`}
+ const rows=tabRows(true),nr=rows.length;$('#xTab').innerHTML=rows.map((r,i)=>`<tr${i===nr-1?' style="font-weight:700"':''}>${r.map(c=>`<td>${String(c).startsWith('<span')?c:esc(c)}</td>`).join('')}</tr>`).join('');
+ $('#xColl').checked=!!d.coll;const T=totaux(),A=[];if(T.L.some(x=>TYPES[x.p.type||'vie'][1])&&T.C<8)A.push(`Surface Carrez totale inférieure à 8 m² (${fmt(T.C)} m²) : lot non soumis à la loi Carrez.`);
+ T.L.filter(x=>x.s.why).forEach(x=>A.push(`« ${esc(x.p.nom)} » : fraction de lot de ${fmt(x.s.hab)} m², non comptée en Carrez (moins de 8 m²).`));
+ if(T.dout>0)A.push(`Éléments douteux (*) : Carrez <b>${fmt(T.C-T.dout)} m²</b> sans eux, <b>${fmt(T.C)} m²</b> avec. À présenter en double sur l'attestation.`);
+ if(T.cl>0)A.push(`Surface de plancher : cloisons intérieures estimées à ${fmt(T.cl)} m² d'après l'assemblage (épaisseurs de cloison). Murs de façade non comptés.`);
+ $('#xAlert').innerHTML=A.map(a=>`<div class="hint acc" style="margin-top:6px">${a}</div>`).join('')}
+$('#xColl').onchange=e=>{D().coll=e.target.checked;save();renderExp()};
 ['#xNiv','#xRes','#xCot','#xNom','#xSur','#xOuv'].forEach(s=>$(s).addEventListener('change',renderExp));$('#xTit').addEventListener('input',()=>{$('#prev').innerHTML=planSVG()});
-function tabRows(){return D().pieces.filter(p=>geom(p).closed).map(p=>[p.niv,p.nom,fmt(geom(p).area),num(p.ded)?fmt(num(p.ded)):'',fmt(surfRet(p)),isFinite(num(p.hsp))?fmt(num(p.hsp)):'',(()=>{const f=(p.ouv||[]).filter(o=>o.type==='fenetre').reduce((s,o)=>s+ouvS(o),0);return f?fmt(f):''})()])}
+function tabRows(html){const c=(x,on)=>on?fmt(x):html?`<span style="color:#9ca3af">(${fmt(x)})</span>`:'('+fmt(x)+')';const T=totaux();
+ const rows=T.L.map(({p,s})=>[p.niv,p.nom+(p.douteux?' *':''),s.type,fmt(s.area),s.deds>0.0005?fmt(s.deds):'',c(s.hab,s.inC),c(s.hab,s.inB),c(s.hab,s.inD),c(s.sdp,s.inS),isFinite(num(p.hsp))?fmt(num(p.hsp)):'',(()=>{const f=(p.ouv||[]).filter(o=>o.type==='fenetre').reduce((s,o)=>s+ouvS(o),0);return f?fmt(f):''})()]);
+ if(T.cl>0.0005)rows.push(['','Cloisons intérieures','','','','','','',fmt(T.cl),'','']);if(T.ab>0)rows.push(['','Abattement 10 % (collectif)','','','','','','','−'+fmt(T.ab),'','']);
+ rows.push(['','Total','','','',fmt(T.C),fmt(T.B),fmt(T.D),fmt(T.SdP),'','']);return rows}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const fname=ext=>(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+(($('#xNiv').value&&$('#xNiv').value!=='*')?'_'+$('#xNiv').value.replace(/\W+/g,''):'')+ext;
 function pngBlob(){return new Promise((res,rej)=>{const svg=planSVG(),img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('PNG')),'image/png')};img.onerror=()=>rej(new Error('image'));img.src=u})}
@@ -603,8 +688,8 @@ $('#xPng').onclick=async()=>{if(!await imgOpts('Télécharger'))return;try{dl(aw
 $('#xSvg').onclick=async()=>{if(!await imgOpts('Télécharger'))return;dl(new Blob([planSVG()],{type:'image/svg+xml'}),fname('.svg'))};
 $('#xCopy').onclick=async()=>{if(!await imgOpts('Copier'))return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob()})]);toast('Image copiée : collez-la dans Liciel')}catch(e){toast('Copie impossible ici : utilisez le PNG')}};
 $('#xPdf').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Fenêtre bloquée : autorisez les pop-ups');return}const svg=planSVG(true).replace(/ width="\d+" height="\d+"/,'');w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('#xTit').value)}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}svg{width:100%;height:auto;max-height:188mm}</style></head><body>${svg}<script>onload=()=>setTimeout(()=>print(),200)<\/script></body></html>`);w.document.close()};
-$('#xTsv').onclick=async()=>{const t=[['Niveau','Pièce','Surface (m²)','Déduction (m²)','Retenue (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Tableau copié')}catch(e){toast('Copie impossible')}};
-$('#xCsv').onclick=()=>{const t='﻿'+[['Niveau','Pièce','Surface (m²)','Déduction (m²)','Retenue (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');dl(new Blob([t],{type:'text/csv'}),fname('.csv'))};
+$('#xTsv').onclick=async()=>{const t=[['Niveau','Pièce','Type','Sol (m²)','Déductions (m²)','Carrez (m²)','Habitable / Boutin (m²)','DPE (m²)','Surface de plancher (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Tableau copié')}catch(e){toast('Copie impossible')}};
+$('#xCsv').onclick=()=>{const t='﻿'+[['Niveau','Pièce','Type','Sol (m²)','Déductions (m²)','Carrez (m²)','Habitable / Boutin (m²)','DPE (m²)','Surface de plancher (m²)','HSP (m)','Fenêtres (m²)'],...tabRows()].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');dl(new Blob([t],{type:'text/csv'}),fname('.csv'))};
 $('#xJson').onclick=()=>dl(new Blob([JSON.stringify({app:'releve-plans',v:1,dossier:D()},null,1)],{type:'application/json'}),(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+'.json');
 
 /* ---------- démarrage ---------- */
