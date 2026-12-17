@@ -68,7 +68,7 @@ tr.est td{background:#fff8e6!important}tr.nx td{background:#fde9a8!important}
 .dos{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .dos.cur{border-color:var(--g);box-shadow:0 0 0 2px var(--gl)}
 #prev{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:auto;max-height:60vh}
-#prev svg{width:100%;height:auto;display:block}
+#prev svg{width:100%;height:auto;max-height:56vh;display:block}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#282926;color:#fff;padding:10px 16px;border-radius:22px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
@@ -81,91 +81,170 @@ dialog h3{margin-top:0}
 ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 @media(max-width:600px){main{padding:8px}nav button{font-size:14px}}
 @media print{body *{visibility:hidden}}
-.combo{display:flex;gap:6px}.combo select{flex:0 0 44%;min-width:0}.combo input{flex:1;min-width:0}
+.combo{display:flex;gap:6px}
+header{flex-wrap:nowrap;position:relative;padding:8px 10px 8px 14px}
+.brand{flex:1;display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand b{font-size:17px}
+#dosName{flex:none;font-size:13px;cursor:pointer}
+#btBtn{min-height:36px;padding:6px 12px;white-space:nowrap}
+#menuBtn{background:transparent;border:0;color:#fff;font-size:24px;width:40px;height:40px;border-radius:20px;flex:none}
+#menuBtn:hover{background:rgba(255,255,255,.15)}
+#menu{position:absolute;right:8px;top:52px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;z-index:40;min-width:250px;display:flex;flex-direction:column}
+#menu[hidden]{display:none}
+#menu .mi,#menu #gBtn{all:unset;box-sizing:border-box;padding:12px 14px;border-radius:8px;color:var(--ink);font-size:15px;cursor:pointer;display:block}
+#menu .mi:hover,#menu #gBtn:hover{background:var(--gl)}
+nav i{display:block;font-style:normal;font-size:19px;line-height:1.1}
+@media(max-width:760px){nav{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:20;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 12px rgba(0,0,0,.07)}nav button{border-bottom:0;border-top:3px solid transparent;font-size:12px;padding:6px 2px;min-height:56px}nav button.on{border-top-color:var(--g)}main{padding-bottom:86px}#toast{bottom:86px}#ver{display:none}.kpi div{padding:4px 8px}.kpi strong{font-size:16px}.kpi small{font-size:11px}}
+@media(min-width:761px){nav i{display:none}}
+@media(max-width:760px){#sk{height:36vh}#toast{bottom:auto;top:64px}.rtit b{font-size:18px}}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.empty{text-align:center;padding:36px 12px;color:var(--mut)}
+.welcome{border-left:5px solid var(--acc)}.welcome ol{padding-left:22px;line-height:1.6;margin:8px 0 12px}
+.dos b{font-size:17px;color:var(--g2)}
+.roombar{display:flex;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;padding:3px 2px;scrollbar-width:thin}
+.chips.wrap{flex-wrap:wrap;overflow:visible;margin:4px 0}
+.chip{flex:none;border:1px solid #cfd5dc;background:#fff;border-radius:20px;padding:6px 12px;font-size:14px;font-weight:500;color:var(--ink);display:inline-flex;gap:6px;align-items:center;min-height:38px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:#cbd0d6}
+.chip .dot.ok{background:#56A681}.chip .dot.mid{background:#F2C84B}
+.chip small{opacity:.8;font-size:12px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.rtit{display:flex;flex-direction:column}.rtit b{font-size:20px;color:var(--g2);line-height:1.2}
+.f3d{position:absolute;left:8px;bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#e9edf1;border-radius:12px;padding:4px;margin:8px 0 12px}
+.steps button{border:0;background:transparent;border-radius:9px;padding:6px 2px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px}
+.steps button span{width:22px;height:22px;border-radius:50%;background:#c3c9d0;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.steps button.on{background:#fff;color:var(--g2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.steps button.on span{background:var(--g)}
+.steps button.done span{background:#56A681}
+.pane{display:none}.pane.on{display:block}
+.lead{font-weight:600;margin:4px 0 10px;font-size:16px}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid #9ca3af;border-radius:12px;padding:14px 16px;margin:0 0 10px;color:var(--ink)}
+.choice:hover{background:var(--gl)}
+.choice b{display:block;font-size:17px;color:var(--g2);margin-bottom:3px}.choice span{font-size:14px;color:var(--mut)}
+#drawBtn{border-left-color:var(--g);box-shadow:0 0 0 2px var(--gl)}
+.meas .mtit{font-size:15px;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px;margin-bottom:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600;font-size:14px;color:var(--ink);min-height:82px;justify-content:center;text-align:center}
+.tile i{font-style:normal;font-size:24px;line-height:1;color:var(--g2)}.tile small{font-weight:400;color:var(--mut);font-size:12px}
+.tile:hover{border-color:var(--g);background:var(--gl)}
+.nextbar{display:flex;justify-content:space-between;gap:8px;margin:16px 0 6px}
+.nextbar .b{flex:1}
+details.more,details.fine{margin-top:10px}
+details summary{cursor:pointer}
+details.fine{display:inline-flex;gap:6px;align-items:center;margin:0}details.fine[open]{display:flex;flex-wrap:wrap}
+details.fine summary{font-size:14px;color:var(--g2);padding:6px 4px}
+h2 .num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-size:15px;margin-right:8px;vertical-align:2px}
+#t-exp .card h2{margin-top:0}
+@media(min-width:1000px){main{max-width:1440px}.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);gap:18px;align-items:start}.wleft{position:sticky;top:56px}#sk{height:min(64vh,640px)}.steps{margin-top:0}}
+
+.combo select{flex:0 0 44%;min-width:0}.combo input{flex:1;min-width:0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.9</span><button id="btBtn" type="button">Connecter le Disto</button></header>
-<nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
+<header><div class="brand"><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span></div><span id="ver" title="Version de l'application : toucher pour les nouveautés">v6.0</span><button id="btBtn" type="button" title="Connecter le télémètre laser en Bluetooth">Disto</button><button id="menuBtn" type="button" aria-label="Menu" title="Menu">⋮</button>
+<div id="menu" hidden><button id="gBtn" type="button" class="mi" title="Compte Google Ritmodiag">Se connecter</button><button id="helpBtn" type="button" class="mi">Aide : comment ça marche</button><button id="newsBtn" type="button" class="mi">Nouveautés de l'appli</button><label class="mi">Importer un dossier (.json)<input type="file" id="impFile" accept=".json,application/json" hidden></label></div></header>
+<nav><button data-tab="dos" class="on"><i>▤</i>Dossiers</button><button data-tab="rel"><i>✎</i>Pièces</button><button data-tab="ass"><i>▦</i>Plan</button><button data-tab="exp"><i>⇪</i>Export</button></nav>
 <main>
 
 <section id="t-dos" class="on">
-  <h2>Dossiers</h2>
-  <div class="card">
-    <div class="grid"><label>Nom ou n° de mission<input id="nNom" placeholder="ex. 2026-1234 Dupont"></label><label>Adresse<input id="nAdr" placeholder="facultatif"></label><label>Hauteur sous plafond par défaut (m)<input id="nHsp" class="len" inputmode="decimal" placeholder="ex. 2,50"></label></div>
-    <div class="row"><button class="b" id="nCreate" type="button">Créer le dossier</button><label class="b sec" style="flex-direction:row;color:var(--g2);font-size:15px">Importer un dossier (.json)<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
+  <div class="dhead"><h2>Mes dossiers</h2><button class="b" id="nNew" type="button">+ Nouveau dossier</button></div>
+  <div id="nForm" class="card" hidden>
+    <h3 style="margin-top:0">Nouveau dossier</h3>
+    <div class="grid"><label>Nom ou n° de mission<input id="nNom" placeholder="ex. 2026-1234 Dupont"></label><label>Adresse<input id="nAdr" placeholder="facultatif"></label><label>Hauteur sous plafond habituelle (m)<input id="nHsp" class="len" inputmode="decimal" placeholder="ex. 2,50"></label></div>
+    <div class="row"><button class="b" id="nCreate" type="button">Créer et relever la 1re pièce</button><button class="b sec" id="nCancel" type="button">Annuler</button></div>
   </div>
-  <div id="cloudBox" class="card"></div>
   <div id="dosList"></div>
+  <div id="cloudBox" class="card"></div>
   <div id="adminBox"></div>
-  <details class="card"><summary><b>Comment ça marche</b></summary>
-    <ol class="help">
-      <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises : ajoutez une ou plusieurs diagonales entre les coins de votre choix (une seule suffit pour une pièce à 4 murs), et « Mettre à l'échelle » si un seul mur est mesuré. Touchez un mur (sur le croquis ou dans le tableau) pour le sélectionner : chaque mesure s'y range et l'appli passe au mur suivant.</li>
-      <li>Le dernier mur peut être mesuré (contrôle de fermeture) ou laissé au calcul (trait orange).</li>
-      <li><b>Assemblage</b> : déplacez les pièces au doigt ; avec « Aimant », elles se collent toutes seules à la pièce voisine (épaisseur de cloison respectée). Les portes d'une pièce apparaissent aussi sur la pièce voisine. Pour un placement précis : « Accoler » : touchez le mur de la pièce à placer, puis le mur de la pièce voisine. L'épaisseur de cloison est respectée, et vous pouvez choisir l'épaisseur de ce mur précis (ex. 20 cm pour un mur porteur) dans le panneau qui s'affiche.</li>
-      <li><b>Surfaces</b> : choisissez le type de local de chaque pièce : l'appli sait alors si elle compte en Carrez, en habitable (Boutin), au DPE et en surface de plancher. Les déductions (rampant sous 1,80 m, trémie, zone basse, gaine) se dessinent sur le croquis. Pour un rampant, mesurez la hauteur du mur bas, la longueur du rampant et la hauteur sous plafond : la ligne des 1,80 m est calculée.</li>
-      <li><b>Export</b> : image PNG à importer dans le module Plan de Liciel (fond de carte ou « Importer une image copiée »), PDF, et tableau des surfaces à reporter dans le module Mesurage.</li>
-      <li>Les données restent sur l'appareil. Pour passer du téléphone au PC : Export, puis « Exporter le dossier (.json) ».</li>
-    </ol>
-    <p class="muted">Disto Bluetooth : Chrome sur Android, Chrome ou Edge sur PC Windows. Sur iPhone, utiliser le navigateur Bluefy, ou le mode clavier du Disto (la mesure s'écrit dans le champ actif).</p>
-  </details>
+  <details class="card" id="helpBox"><summary><b>Comment ça marche</b> <span class="muted">(4 étapes)</span></summary><div id="helpTxt"></div></details>
 </section>
 
 <section id="t-rel">
-  <div id="relEmpty" class="hint acc">Ouvrez ou créez d'abord un dossier.</div>
+  <div id="relEmpty" class="empty"><p>Aucun dossier ouvert.</p><button class="b" type="button" data-go="dos">Choisir ou créer un dossier</button></div>
   <div id="relBody">
-    <div class="row"><select id="roomSel" style="flex:1"></select><button class="b" id="newRoom" type="button">+ Pièce</button><button class="b sec" id="manRooms" type="button">Gérer les pièces…</button></div>
-    <div class="grid">
-      <label>Nom de la pièce<span class="combo"><select id="rNomS" aria-label="Pièces courantes"></select><input id="rNom" list="noms" placeholder="ou écrivez"></span></label>
-      <label>Niveau<span class="combo"><select id="rNivS" aria-label="Niveaux courants"></select><input id="rNiv" list="nivs" placeholder="ou écrivez"></span></label>
-      <label>Hauteur s/plafond (m)<input id="rHsp" class="len" inputmode="decimal"></label>
-      <label>Autre surface &lt; 1,80 m (m²)<input id="rDed" inputmode="decimal" placeholder="saisie directe"></label>
+    <div class="roombar"><div id="roomChips" class="chips"></div><button class="b sm" id="newRoom" type="button">+ Pièce</button></div>
+    <select id="roomSel" hidden></select>
+    <div class="rhead"><div class="rtit"><b id="rTitle"></b><span id="rSub" class="muted"></span></div><button class="b sec sm" id="rInfoBtn" type="button">⚙ Infos</button></div>
+    <div class="work">
+     <div class="wleft">
+      <div id="drawBar" class="hint acc" hidden><b>Dessin :</b> touchez les coins de la pièce dans l'ordre (un point au début et à la fin d'un arrondi), puis touchez le premier coin ou « Terminer ». Pas besoin d'être précis : les cotes du Disto remettront tout à l'échelle.<div class="row"><button class="b sec sm" id="drawUndo" type="button">Annuler le point</button><button class="b sm" id="drawEnd" type="button">Terminer</button><button class="b warn sm" id="drawCancel" type="button">Abandonner</button></div></div>
+      <div class="skw"><svg id="sk" class="view"></svg><div class="zbar"><button id="zIn" type="button" aria-label="Zoomer">+</button><button id="zOut" type="button" aria-label="Dézoomer">−</button><button id="zFit" type="button" aria-label="Recentrer" style="font-size:15px">⤢</button></div><button id="r3d" class="b sm f3d" type="button">3D</button></div>
+      <div id="v3r" class="card" hidden><div class="row" style="justify-content:space-between;margin-top:0"><b>Vue 3D de la pièce</b><span class="muted" id="v3rmsg"></span><label class="ck"><input type="checkbox" class="v3lab" checked>Cotes et surfaces</label><button class="b sec sm" id="v3rx" type="button">Fermer la 3D</button></div><div id="v3rc" style="height:min(60vh,560px);border-radius:10px;overflow:hidden;background:#eef1f4;touch-action:none"></div><p class="muted">Tournez à 360° avec un doigt ou la souris (clic droit ou deux doigts pour déplacer), zoomez en pinçant ou à la molette. Touchez un mur pour ses cotes.</p></div>
+      <div id="closeAlert" class="hint" hidden style="border-left:4px solid #BE4D25;background:#fdf1ec;color:#7a2e14"></div>
+      <div class="kpi"><div><small>Surface habitable</small><strong id="kS">–</strong></div><div><small>Périmètre</small><strong id="kP">–</strong></div><div id="kFbox"><small>Fermeture</small><strong id="kF">–</strong></div></div>
+     </div>
+     <div class="wright">
+      <div class="steps" id="steps"><button data-step="murs" type="button"><span>1</span>Murs</button><button data-step="ouv" type="button"><span>2</span>Ouvertures</button><button data-step="ded" type="button"><span>3</span>Déductions</button><button data-step="syn" type="button"><span>4</span>Synthèse</button></div>
+
+      <div class="pane" data-pane="murs">
+        <div id="startBox">
+          <p class="lead">Comment voulez-vous relever cette pièce ?</p>
+          <button class="choice" id="drawBtn" type="button"><b>✎ Dessiner au doigt</b><span>Recommandé. Touchez les coins à main levée, puis mesurez chaque mur au Disto : le plan se met à l'échelle tout seul.</span></button>
+          <button class="choice" id="rect" type="button"><b>▭ Pièce rectangulaire</b><span>Saisissez seulement la longueur et la largeur.</span></button>
+          <button class="choice" id="freeBtn" type="button"><b>↳ Mur par mur</b><span>Sans dessin : mesurez un mur, indiquez s'il tourne à droite ou à gauche, et ainsi de suite.</span></button>
+        </div>
+        <div id="doneBox" class="hint" hidden><b>✓ Tous les murs sont mesurés, la pièce est fermée.</b> Touchez un mur sur le croquis pour le remesurer, ou passez aux ouvertures.</div>
+        <div id="measBox" class="card meas">
+          <div class="mtit"><span id="dirTxt">Direction du prochain mur :</span> <b id="turnLbl"></b></div>
+          <div class="turns"><button class="b sec" data-t="-90" type="button">↰ Gauche</button><button class="b sec" data-t="90" type="button">Droite ↱</button><button class="b sec" data-t="x" type="button">Angle…</button></div>
+          <div class="lenrow"><input id="len" class="len" inputmode="decimal" placeholder="Longueur (m)" autocomplete="off"><button class="b" id="add" type="button">Ajouter le mur</button></div>
+          <p class="muted" id="measTip">Mesurez au Disto : la cote s'inscrit toute seule et l'appli passe au mur suivant. Touchez un mur sur le croquis pour le remesurer.</p>
+        </div>
+        <div id="wallsBox">
+          <h3>Murs relevés</h3>
+          <div class="scroll"><table><thead><tr><th>Mur</th><th>Rotation (°)</th><th>Longueur (m)</th><th></th></tr></thead><tbody id="murs"></tbody></table></div>
+          <p class="muted">Rotation : +90 = à droite, −90 = à gauche, 0 = tout droit (45 pour un pan coupé). ⌒ = mur arrondi.</p>
+          <div id="diags"></div>
+          <details class="card more"><summary><b>Plus d'options</b> <span class="muted">(redessiner, triangulation, mise à l'échelle…)</span></summary>
+            <div class="row"><button class="b sec sm" id="undo" type="button">Annuler le dernier mur</button><button class="b sec sm" id="drawBtn2" type="button">✎ Redessiner</button><button class="b sec sm" id="rect2" type="button">▭ Pièce rectangulaire…</button><button class="b sec sm" id="scaleBtn" type="button">Mettre à l'échelle…</button></div>
+            <label class="ck"><input type="checkbox" id="rTri">Triangulation : pour une pièce biaise, mesurez une ou plusieurs diagonales entre deux coins</label>
+            <label class="ck"><input type="checkbox" id="auto" checked>Saisie automatique : la cote est enregistrée sans appuyer sur Entrée</label>
+          </details>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="ouv">
+        <p class="lead">Touchez ce que vous voulez ajouter :</p>
+        <div class="tiles"><button class="tile" data-ot="porte" type="button"><i>🚪</i>Porte</button><button class="tile" data-ot="porte2" type="button"><i>🚪🚪</i>Porte double</button><button class="tile" data-ot="fenetre" type="button"><i>🪟</i>Fenêtre</button><button class="tile" data-ot="pfen" type="button"><i>🪟</i>Porte-fenêtre</button><button class="tile" data-ot="baie" type="button"><i>▭</i>Baie vitrée</button><button class="tile" data-ot="toit" type="button"><i>◿</i>Fenêtre de toit</button></div>
+        <button class="b sec sm" id="addOuv" type="button" hidden>+ Porte / fenêtre</button>
+        <div id="ouvList"></div>
+      </div>
+
+      <div class="pane" data-pane="ded">
+        <p class="lead">Ce qui ne compte pas dans la surface habitable :</p>
+        <div class="tiles"><button class="tile" id="zRamp" type="button"><i>◺</i>Rampant<small>plafond en pente</small></button><button class="tile" data-zk="escalier" type="button"><i>☰</i>Escalier</button><button class="tile" data-zk="tremie" type="button"><i>⊠</i>Trémie / vide</button><button class="tile" data-zk="bas" type="button"><i>▁</i>Zone &lt; 1,80 m</button><button class="tile" data-zk="gaine" type="button"><i>▢</i>Gaine / conduit</button><button class="tile" id="elPlace" type="button"><i>●</i>Cheminée, poteau…</button></div>
+        <div id="zList"></div>
+        <label>Autre surface &lt; 1,80 m à déduire, saisie directe (m²)<input id="rDed" inputmode="decimal" placeholder="facultatif"></label>
+        <details id="elBox" class="card"><summary><b>Éléments du dossier</b> <span class="muted">(cheminées, poteaux… créés une fois, à placer dans les pièces)</span></summary><div id="elLib"></div><div class="row"><button class="b sec sm" id="elNew" type="button">+ Créer un élément</button></div></details>
+      </div>
+
+      <div class="pane" data-pane="syn">
+        <div id="rSurf" class="card"></div>
+        <p class="muted" style="margin:4px 0">Touchez « Mur n » pour la vue détaillée d'un mur (ou double-cliquez-le sur le croquis).</p>
+        <div id="rSyn" class="card syn"></div>
+      </div>
+
+      <div class="nextbar"><button class="b sec" id="prevStep" type="button">← Précédent</button><button class="b" id="nextStep" type="button">Suivant →</button></div>
+     </div>
     </div>
-    <div class="row" style="margin-top:0"><label style="flex:1;min-width:220px">Type de local<select id="rType"></select></label><label class="ck"><input type="checkbox" id="rFrac">Local séparé du lot (fraction de lot)</label><label class="ck"><input type="checkbox" id="rDout">Élément douteux pour la Carrez (mezzanine, cumulus…)</label></div>
-    <p class="muted" id="rCree" style="margin:0 0 6px"></p>
-    <div class="row"><button class="b sec sm" id="drawBtn" type="button">✎ Dessiner la pièce</button><button class="b sec sm" id="scaleBtn" type="button">Mettre à l'échelle…</button><label class="ck"><input type="checkbox" id="rTri">Triangulation</label><button class="b sec sm" id="impRooms" type="button">Récupérer des pièces…</button><button class="b sm" id="r3d" type="button">Vue 3D de la pièce</button></div>
-    <div id="drawBar" class="hint acc" hidden><b>Dessin :</b> touchez les coins de la pièce dans l'ordre, puis touchez le premier coin pour fermer. Les traits s'alignent tout seuls à l'horizontale et à la verticale.<div class="row"><button class="b sec sm" id="drawUndo" type="button">Annuler le point</button><button class="b sm" id="drawEnd" type="button">Terminer</button><button class="b warn sm" id="drawCancel" type="button">Abandonner</button></div></div>
-    <div class="skw"><svg id="sk" class="view"></svg><div class="zbar"><button id="zIn" type="button" aria-label="Zoomer">+</button><button id="zOut" type="button" aria-label="Dézoomer">−</button><button id="zFit" type="button" aria-label="Recentrer" style="font-size:15px">⤢</button></div></div>
-    <div id="v3r" class="card" hidden><div class="row" style="justify-content:space-between;margin-top:0"><b>Vue 3D de la pièce</b><span class="muted" id="v3rmsg"></span><label class="ck"><input type="checkbox" class="v3lab" checked>Cotes et surfaces</label><button class="b sec sm" id="v3rx" type="button">Fermer la 3D</button></div><div id="v3rc" style="height:min(60vh,560px);border-radius:10px;overflow:hidden;background:#eef1f4;touch-action:none"></div><p class="muted">Tournez à 360° avec un doigt ou la souris (clic droit ou deux doigts pour déplacer), zoomez en pinçant ou à la molette.</p></div>
-    <div id="closeAlert" class="hint" hidden style="border-left:4px solid #BE4D25;background:#fdf1ec;color:#7a2e14"></div>
-    <div class="kpi"><div><small>Surface habitable</small><strong id="kS">–</strong></div><div><small>Périmètre</small><strong id="kP">–</strong></div><div id="kFbox"><small>Fermeture</small><strong id="kF">–</strong></div></div>
-    <div class="card">
-      <div class="muted" style="margin-bottom:6px"><span id="dirTxt">Direction du prochain mur :</span> <b id="turnLbl"></b></div>
-      <div class="turns"><button class="b sec" data-t="-90" type="button">↰ Gauche</button><button class="b sec" data-t="90" type="button">Droite ↱</button><button class="b sec" data-t="x" type="button">Angle…</button></div>
-      <div class="lenrow"><input id="len" class="len" inputmode="decimal" placeholder="Longueur (m)" autocomplete="off"><button class="b" id="add" type="button">Ajouter le mur</button></div>
-      <div class="row"><label class="ck"><input type="checkbox" id="auto" checked>Saisie automatique : la valeur est enregistrée sans appuyer sur Entrée et l'appli passe au mur suivant</label></div>
-      <div class="row"><button class="b sec sm" id="undo" type="button">Annuler le dernier mur</button><button class="b sec sm" id="rect" type="button">Pièce rectangulaire…</button><button class="b sec sm" id="addOuv" type="button">+ Porte / fenêtre</button><button class="b warn sm" id="delRoom" type="button">Supprimer la pièce</button></div>
-    </div>
-    <h3>Murs</h3>
-    <div class="scroll"><table><thead><tr><th>Mur</th><th>Rotation (°)</th><th>Longueur (m)</th><th></th></tr></thead><tbody id="murs"></tbody></table></div>
-    <div id="diags"></div>
-    <h3>Portes et fenêtres</h3>
-    <div id="ouvList"></div>
-    <h3>Déductions</h3>
-    <div class="row"><button class="b sec sm" id="zRamp" type="button">+ Rampant (1,80 m)</button><button class="b sec sm" data-zk="tremie" type="button">+ Trémie / vide</button><button class="b sec sm" data-zk="escalier" type="button">+ Escalier</button><button class="b sec sm" data-zk="bas" type="button">+ Zone &lt; 1,80 m</button><button class="b sec sm" data-zk="gaine" type="button">+ Gaine / conduit</button><button class="b sec sm" id="elPlace" type="button">+ Cheminée / poteau…</button></div>
-    <div id="zList"></div>
-    <details id="elBox" class="card"><summary><b>Éléments du dossier</b> <span class="muted">(cheminées, poteaux… créés une fois, à placer dans les pièces)</span></summary><div id="elLib"></div><div class="row"><button class="b sec sm" id="elNew" type="button">+ Créer un élément</button></div></details>
-    <div id="rSurf" class="card"></div>
-    <p class="muted">Rotation : +90 = à droite, −90 = à gauche, 0 = tout droit (ex. 45 pour un pan coupé).</p>
-    <h3>Synthèse de la pièce</h3>
-    <p class="muted" style="margin-top:0">Touchez « Mur n » (ou double-cliquez un mur sur le croquis, ou cliquez-le en 3D) pour sa vue détaillée.</p>
-    <div id="rSyn" class="card syn"></div>
+    <div id="legacy" hidden><select id="rNomS"></select><input id="rNom" list="noms"><select id="rNivS"></select><input id="rNiv" list="nivs"><input id="rHsp"><select id="rType"></select><input type="checkbox" id="rFrac"><input type="checkbox" id="rDout"><p id="rCree"></p><button id="manRooms" type="button"></button><button id="impRooms" type="button"></button><button id="delRoom" type="button"></button></div>
   </div>
 </section>
 
 <section id="t-ass">
-  <div id="assEmpty" class="hint acc">Ouvrez un dossier et relevez au moins une pièce.</div>
+  <div id="assEmpty" class="empty"><p>Relevez au moins une pièce fermée pour l'assembler au plan.</p><button class="b" type="button" data-go="rel">Aller aux pièces</button></div>
   <div id="assBody">
-    <div class="row"><label style="flex:1">Niveau<select id="aNiv"></select></label><label style="flex:1">Épaisseur des cloisons (par défaut)<select id="ep"><option value="5">5 cm</option><option value="7">7 cm</option><option value="10" selected>10 cm</option><option value="15">15 cm</option><option value="20">20 cm</option><option value="30">30 cm</option><option value="40">40 cm</option></select></label></div>
-    <div id="aHint" class="hint">Touchez une pièce pour la sélectionner, faites-la glisser pour la déplacer. Pincez ou molette pour zoomer.</div>
+    <div class="row"><label style="flex:1">Niveau<select id="aNiv"></select></label><label style="flex:1">Épaisseur des cloisons<select id="ep"><option value="5">5 cm</option><option value="7">7 cm</option><option value="10" selected>10 cm</option><option value="15">15 cm</option><option value="20">20 cm</option><option value="30">30 cm</option><option value="40">40 cm</option></select></label></div>
+    <div id="aHint" class="hint">Faites glisser chaque pièce à sa place : avec l'aimant, elle se colle à sa voisine. Pour un placement exact, touchez la pièce puis « Accoler ».</div>
     <div class="tools" id="aTools">
-      <button class="b sm" id="aAcc" type="button">Accoler…</button>
-      <button class="b sec sm" data-rot="-90" type="button">⟲ 90°</button><button class="b sec sm" data-rot="90" type="button">⟳ 90°</button>
-      <button class="b sec sm" data-rot="-1" type="button">−1°</button><button class="b sec sm" data-rot="1" type="button">+1°</button>
+      <button class="b sm" id="aAcc" type="button">⇥ Accoler mur contre mur</button>
+      <button class="b sec sm" data-rot="-90" type="button" title="Tourner de 90° à gauche">⟲ 90°</button><button class="b sec sm" data-rot="90" type="button" title="Tourner de 90° à droite">⟳ 90°</button>
       <button class="b sec sm" id="aMir" type="button">Miroir</button>
-      <button class="b sec sm" id="aFit" type="button">Recentrer</button>
-      <label class="ck"><input type="checkbox" id="aMag" checked>Aimant</label>
+      <button class="b sec sm" id="aFit" type="button">⤢ Recentrer</button>
       <button class="b sm" id="a3d" type="button">Vue 3D</button>
+      <details class="fine"><summary>Réglages fins</summary><button class="b sec sm" data-rot="-1" type="button">−1°</button><button class="b sec sm" data-rot="1" type="button">+1°</button><label class="ck"><input type="checkbox" id="aMag" checked>Aimant</label></details>
     </div>
     <div class="card" id="accPanel" hidden>
       <div class="row"><b id="accTxt"></b></div>
@@ -174,34 +253,42 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     </div>
     <svg id="ed" class="view"></svg>
     <div id="v3" class="card" hidden><div class="row" style="justify-content:space-between;margin-top:0"><b>Vue 3D</b><span class="muted" id="v3msg"></span><label class="ck"><input type="checkbox" class="v3lab" checked>Cotes et surfaces</label><button class="b sec sm" id="v3x" type="button">Fermer la 3D</button></div><div id="v3c" style="height:min(64vh,620px);border-radius:10px;overflow:hidden;background:#eef1f4;touch-action:none"></div><p class="muted">Tournez à 360° avec un doigt ou la souris (clic droit ou deux doigts pour déplacer), zoomez en pinçant ou à la molette. Hauteur des murs : hauteur sous plafond de chaque pièce (2,50 m si vide).</p></div>
-    <p class="muted">Sélection : <b id="aSel">aucune</b></p>
+    <p class="muted">Pièce sélectionnée : <b id="aSel">aucune</b></p>
   </div>
 </section>
 
 <section id="t-exp">
-  <div id="expEmpty" class="hint acc">Ouvrez d'abord un dossier.</div>
+  <div id="expEmpty" class="empty"><p>Aucun dossier ouvert.</p><button class="b" type="button" data-go="dos">Choisir un dossier</button></div>
   <div id="expBody">
-    <h2>Croquis à importer dans Liciel</h2>
-    <div class="grid">
-      <label>Niveau<select id="xNiv"></select></label>
-      <label>Titre<input id="xTit"></label>
-      <label>Résolution<select id="xRes"><option value="60">Légère</option><option value="100" selected>Standard</option><option value="160">Haute</option></select></label>
+    <div class="card">
+      <h2><span class="num">1</span>Plan à importer dans Liciel</h2>
+      <div class="grid">
+        <label>Niveau<select id="xNiv"></select></label>
+        <label>Titre<input id="xTit"></label>
+        <label>Résolution<select id="xRes"><option value="60">Légère</option><option value="100" selected>Standard</option><option value="160">Haute</option></select></label>
+      </div>
+      <div class="row"><span class="muted">Afficher :</span><label class="ck"><input type="checkbox" id="xCot" checked>Cotes</label><label class="ck"><input type="checkbox" id="xNom" checked>Noms</label><label class="ck"><input type="checkbox" id="xSur" checked>Surfaces</label><label class="ck"><input type="checkbox" id="xOuv" checked>Portes et fenêtres</label></div>
+      <div id="prev"></div>
+      <div class="row"><button class="b" id="xCopy" type="button">Copier l'image pour Liciel</button><button class="b sec" id="xPng" type="button">Télécharger le PNG</button><button class="b sec" id="xPdf" type="button">Imprimer / PDF</button><button class="b sec sm" id="xSvg" type="button">SVG</button></div>
+      <p class="hint">Dans Liciel, module Plan, sous-onglet Fond : « Importer une image copiée dans le presse-papier de Windows » après « Copier l'image », ou « Ajouter un fond de carte » avec le PNG.</p>
     </div>
-    <div class="row"><label class="ck"><input type="checkbox" id="xCot" checked>Cotes</label><label class="ck"><input type="checkbox" id="xNom" checked>Noms</label><label class="ck"><input type="checkbox" id="xSur" checked>Surfaces</label><label class="ck"><input type="checkbox" id="xOuv" checked>Portes et fenêtres</label></div>
-    <div id="prev"></div>
-    <div class="row"><button class="b" id="xPng" type="button">Télécharger le PNG</button><button class="b sec" id="xCopy" type="button">Copier l'image (pour Liciel)</button><button class="b sec" id="xPdf" type="button">Imprimer / PDF</button><button class="b sec" id="xSvg" type="button">SVG</button></div>
-    <p class="muted">Dans Liciel, module Plan, sous-onglet Fond : « Ajouter un fond de carte » avec le PNG, ou « Importer une image copiée dans le presse-papier de Windows » après « Copier l'image ».</p>
-    <h2>Surfaces pour le module Mesurage</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Type</th><th>Sol (m²)</th><th>Déductions (m²)</th><th>Carrez (m²)</th><th>Habitable / Boutin (m²)</th><th>DPE (m²)</th><th>Surface de plancher (m²)</th><th>Rampants (m²)</th><th>Plafond plat (m²)</th><th>HSP (m)</th><th>Fenêtres (m²)</th></tr></thead><tbody id="xTab"></tbody></table></div>
-    <p class="muted">Les valeurs entre parenthèses, en gris, ne sont pas comptées dans le total : elles sont données pour information.</p>
-    <div class="row"><label class="ck"><input type="checkbox" id="xSdpCl">Surface de plancher : ajouter la moitié des cloisons intérieures de chaque pièce (d'après l'assemblage)</label></div>
-    <div class="row"><label class="ck"><input type="checkbox" id="xSdpBas">Surface de plancher : déduire les parties de hauteur ≤ 1,80 m (lecture stricte de l'art. R.111-22, 3° du Code de l'urbanisme)</label></div>
-    <div class="row"><label class="ck"><input type="checkbox" id="xColl">Logement collectif desservi par des parties communes intérieures (surface de plancher : caves exclues et abattement de 10 %)</label></div>
-    <div id="xAlert"></div>
-    <div class="row"><button class="b sec" id="xTsv" type="button">Copier le tableau</button><button class="b sec" id="xCsv" type="button">Télécharger en CSV</button></div>
-    <h2>Sauvegarde</h2>
-    <div class="row"><button class="b sec" id="xJson" type="button">Exporter le dossier (.json)</button></div>
-    <p class="muted">Pour transférer un relevé du téléphone vers le PC : exportez le .json, envoyez-le (mail, Drive), puis « Importer un dossier » dans l'onglet Dossiers.</p>
+    <div class="card">
+      <h2><span class="num">2</span>Surfaces pour le module Mesurage</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Type</th><th>Sol (m²)</th><th>Déductions (m²)</th><th>Carrez (m²)</th><th>Habitable / Boutin (m²)</th><th>DPE (m²)</th><th>Surface de plancher (m²)</th><th>Rampants (m²)</th><th>Plafond plat (m²)</th><th>HSP (m)</th><th>Fenêtres (m²)</th></tr></thead><tbody id="xTab"></tbody></table></div>
+      <p class="muted">Les valeurs entre parenthèses, en gris, ne sont pas comptées dans le total : elles sont données pour information.</p>
+      <div id="xAlert"></div>
+      <div class="row"><button class="b" id="xTsv" type="button">Copier le tableau</button><button class="b sec" id="xCsv" type="button">Télécharger en CSV</button></div>
+      <details class="more"><summary><b>Options de calcul</b> <span class="muted">(surface de plancher, logement collectif)</span></summary>
+        <label class="ck"><input type="checkbox" id="xSdpCl">Surface de plancher : ajouter la moitié des cloisons intérieures de chaque pièce (d'après le plan)</label>
+        <label class="ck"><input type="checkbox" id="xSdpBas">Surface de plancher : déduire les parties de hauteur ≤ 1,80 m (lecture stricte de l'art. R.111-22, 3° du Code de l'urbanisme)</label>
+        <label class="ck"><input type="checkbox" id="xColl">Logement collectif desservi par des parties communes intérieures (caves exclues et abattement de 10 %)</label>
+      </details>
+    </div>
+    <div class="card">
+      <h2><span class="num">3</span>Sauvegarde</h2>
+      <div class="row"><button class="b sec" id="xJson" type="button">Exporter le dossier (.json)</button></div>
+      <p class="muted">Connecté avec Google, le dossier est déjà sauvegardé dans votre Drive. Sinon, exportez le .json pour le transférer d'un appareil à l'autre (menu ⋮ › Importer un dossier).</p>
+    </div>
   </div>
 </section>
 </main>
@@ -378,22 +465,43 @@ function render(){const d=D();$('#dosName').textContent=d?d.nom:'Aucun dossier o
 
 /* ---------- dossiers ---------- */
 function renderDos(){gUI();renderAdmin();const L=[...db.dossiers].sort((a,b)=>(b.maj||0)-(a.maj||0));
- $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+surfRet(p),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b>${d.owner&&d.owner!==gu?.email?` <span class="muted">· dossier de ${esc(d.owner)}</span>`:''}<div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m²<br>${d.cree?'créé le '+dh(d.cree)+' · ':''}modifié le ${dh(d.maj||Date.now())}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b sec sm" data-ren="${d.id}" type="button">Renommer</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):'<p class="muted">Aucun dossier pour l\'instant.</p>';
+ $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+surfRet(p),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b>${d.owner&&d.owner!==gu?.email?` <span class="muted">· dossier de ${esc(d.owner)}</span>`:''}<div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m²<br>${d.cree?'créé le '+dh(d.cree)+' · ':''}modifié le ${dh(d.maj||Date.now())}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b sec sm" data-ren="${d.id}" type="button">Renommer</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):`<div class="card welcome"><b>Bienvenue !</b> L'appli se suit en 4 étapes :<ol><li><b>Dossier</b> : un par mission.</li><li><b>Pièces</b> : dessinez chaque pièce au doigt, puis mesurez ses murs au Disto.</li><li><b>Plan</b> : assemblez les pièces entre elles.</li><li><b>Export</b> : copiez le plan et les surfaces dans Liciel.</li></ol><button class="b" type="button" data-nnew="1">+ Créer mon premier dossier</button></div>`;
+ $$('[data-nnew]').forEach(b=>b.onclick=()=>$('#nNew').click());$('#helpTxt').innerHTML=HELP;
  $$('[data-open]').forEach(b=>b.onclick=()=>{cur=b.dataset.open;roomId=D().pieces[0]?.id||null;sel=null;save();go('rel')});
  $$('[data-ren]').forEach(b=>b.onclick=()=>renDos(db.dossiers.find(x=>x.id===b.dataset.ren)));
  $$('[data-del]').forEach(b=>b.onclick=async()=>{const d=db.dossiers.find(x=>x.id===b.dataset.del);const r=await ask('Supprimer le dossier ?',`<p>« ${esc(d.nom)} » et ses ${d.pieces.length} pièce(s) seront effacés de cet appareil.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;db.dossiers=db.dossiers.filter(x=>x!==d);cloudTrash(d);if(cur===d.id)cur=null;save();render()});
 }
 async function renDos(d){if(!d)return;const r=await ask('Renommer le dossier',`<label>Nom ou n° de mission<input name="nom" value="${esc(d.nom)}"></label><label>Adresse<input name="adr" value="${esc(d.adr||'')}"></label><label>Hauteur sous plafond par défaut (m)<input name="hsp" class="len" inputmode="decimal" value="${esc(d.hsp||'')}" placeholder="ex. 2,50"></label><p class="muted">Proposée à chaque nouvelle pièce, et reportée sur les pièces qui n'ont pas encore de hauteur.</p>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);if(!r)return;const n=r.vals.nom.trim();if(n)d.nom=n;d.adr=r.vals.adr.trim();const hv=num(r.vals.hsp);d.hsp=hv>0?String(hv).replace('.',','):'';if(d.hsp)d.pieces.forEach(q=>{if(!(num(q.hsp)>0))q.hsp=d.hsp});save();render();toast('Dossier renommé')}
 $('#dosName').onclick=()=>renDos(D());$('#dosName').title='Toucher pour renommer le dossier';
-$('#nCreate').onclick=()=>{const t=Date.now(),nom=$('#nNom').value.trim()||('Dossier du '+dh(t).replace(' à ',' ')),d={id:uid(),nom,adr:$('#nAdr').value.trim(),hsp:num($('#nHsp').value)>0?String(num($('#nHsp').value)).replace('.',','):'',pieces:[],maj:t,cree:t};db.dossiers.push(d);cur=d.id;roomId=null;$('#nNom').value=$('#nAdr').value=$('#nHsp').value='';save();newRoom();go('rel')};
+$('#nNew').onclick=()=>{$('#nForm').hidden=false;$('#nNom').focus()};$('#nCancel').onclick=()=>{$('#nForm').hidden=true};
+$('#nCreate').onclick=()=>{$('#nForm').hidden=true;const t=Date.now(),nom=$('#nNom').value.trim()||('Dossier du '+dh(t).replace(' à ',' ')),d={id:uid(),nom,adr:$('#nAdr').value.trim(),hsp:num($('#nHsp').value)>0?String(num($('#nHsp').value)).replace('.',','):'',pieces:[],maj:t,cree:t};db.dossiers.push(d);cur=d.id;roomId=null;$('#nNom').value=$('#nAdr').value=$('#nHsp').value='';save();newRoom();go('rel')};
 $('#impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const d=j.dossier||j;if(!Array.isArray(d.pieces))throw 0;d.id=uid();d.nom=String(d.nom||'Dossier importé');d.pieces.forEach(p=>{p.murs=(p.murs||[]).map(m=>({...m,l:num(m.l)||0,t:num(m.t)||0}));p.ouv=p.ouv||[];p.r=num(p.r)||0});db.dossiers.push(d);cur=d.id;roomId=d.pieces[0]?.id||null;save();toast('Dossier importé');go('rel')}catch(err){toast('Fichier non reconnu')}e.target.value=''};
 
 /* ---------- relevé ---------- */
 let drawPts=null;
 const L8=i=>String.fromCharCode(65+i%26);
 const v2=x=>isFinite(num(x))?fmt(num(x)):'';
-function newRoom(){const d=D();if(!d)return;const last=d.pieces[d.pieces.length-1];const p={id:uid(),cree:Date.now(),nom:'Pièce '+(d.pieces.length+1),niv:last?.niv||'RDC',hsp:d.hsp||last?.hsp||'',ded:'',murs:[],ouv:[],diag:{},tri:false,a0:0,x:null,y:0,r:0,m:false};d.pieces.push(p);roomId=p.id;turn=90;drawPts=null;save();renderRel();setTimeout(()=>$('#rNom').select(),50)}
+function newRoom(){const d=D();if(!d)return;const last=d.pieces[d.pieces.length-1];const p={id:uid(),cree:Date.now(),nom:'Pièce '+(d.pieces.length+1),niv:last?.niv||'RDC',hsp:d.hsp||last?.hsp||'',ded:'',murs:[],ouv:[],diag:{},tri:false,a0:0,x:null,y:0,r:0,m:false};d.pieces.push(p);roomId=p.id;turn=90;drawPts=null;relStep='murs';save();renderRel();setTimeout(()=>roomDlg(p,true),60)}
 $('#newRoom').onclick=newRoom;
+const HELP=`<ol class="help"><li><b>Dossier</b> : créez un dossier par mission (nom, adresse, hauteur sous plafond habituelle).</li><li><b>Pièces</b> : pour chaque pièce, dessinez-la au doigt, puis mesurez chaque mur au Disto, dans l'ordre : la cote se range toute seule et le plan se met à l'échelle. Ajoutez ensuite les portes et fenêtres (étape 2), puis les déductions : rampant, escalier, trémie… (étape 3). L'étape 4 donne la Carrez, l'habitable, la surface DPE et la surface de plancher.</li><li><b>Plan</b> : faites glisser les pièces pour les assembler. « Accoler » colle deux pièces mur contre mur avec l'épaisseur de cloison.</li><li><b>Export</b> : copiez l'image du plan dans Liciel (module Plan, sous-onglet Fond) et le tableau des surfaces (module Mesurage).</li></ol><p class="muted">Disto Bluetooth : bouton « Disto » en haut (Chrome sur Android, Chrome ou Edge sur PC). Sur iPhone : navigateur Bluefy, ou mode clavier du Disto (la mesure s'écrit dans le champ actif).</p>`;
+$('#menuBtn').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#menuBtn'))$('#menu').hidden=true});
+$$('#menu .mi,#menu #gBtn').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>$('#menu').hidden=true,0)));
+$('#helpBtn').onclick=()=>ask('Comment ça marche',HELP,[{l:'Compris',v:1}]);
+$('#newsBtn').onclick=()=>showNews(true);
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#rInfoBtn').onclick=()=>{const p=R();if(p)roomDlg(p,false)};
+$('#freeBtn').onclick=()=>{const p=R();if(!p)return;p.free=true;save();renderRel();$('#len').focus()};
+$('#drawBtn2').onclick=()=>$('#drawBtn').click();$('#rect2').onclick=()=>$('#rect').click();
+const OD={porte:{l:0.83,h:2.04},porte2:{l:1.4,h:2.04},fenetre:{l:1,h:1.25},pfen:{l:0.9,h:2.15},baie:{l:2.4,h:2.15},toit:{l:0.78,h:0.98}};
+$$('[data-ot]').forEach(b=>b.onclick=async()=>{const p=R(),g=geom(p),t=b.dataset.ot;if(!g.walls.length){toast('Relevez d\'abord les murs (étape 1)');return}if(t==='toit'&&!Object.keys(p.ramp||{}).some(i=>rampCalc(p.ramp[i]).dep>0)){toast('Ajoutez d\'abord un rampant (étape 3, Déductions)');return}const o=await ouvDlg({type:t,w:Math.max(0,tgt(p)),o:'',...OD[t]},OT[t],'Ajouter');if(!o)return;p.ouv.push(o);save();renderRel()});
+async function roomDlg(p,isNew){const d=D();if(!d||!p)return;const NM=['Entrée','Séjour','Cuisine','Chambre','Salle de bains','Salle d\'eau','WC','Dégagement','Bureau','Cellier','Garage','Combles'],NV=['Sous-sol','RDC','Étage 1','Étage 2','Combles'];
+ const chips=(L,n,cur)=>`<div class="chips wrap">${L.map(x=>`<button type="button" class="chip${cur===x||String(cur).replace(/ \d+$/,'')===x?' on':''}" data-cn="${n}" data-cv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+ const pr=ask(isNew?'Nouvelle pièce':'Infos de la pièce',`<label>Nom de la pièce${chips(NM,'nom',p.nom)}<input name="nom" value="${esc(p.nom)}" placeholder="ou écrivez un nom"></label><label>Niveau${chips(NV,'niv',p.niv)}<input name="niv" value="${esc(p.niv)}"></label><div class="grid"><label>Hauteur sous plafond (m)<input name="hsp" class="len" inputmode="decimal" value="${esc(p.hsp||'')}" placeholder="ex. 2,50"></label><label>Type de local<select name="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${(p.type||'vie')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label></div>${isNew?'':`<label class="ck"><input type="checkbox" name="frac"${p.frac?' checked':''}>Local séparé du lot (fraction de lot)</label><label class="ck"><input type="checkbox" name="dout"${p.douteux?' checked':''}>Élément douteux pour la Carrez (mezzanine, cumulus…)</label>${p.cree?`<p class="muted">Pièce créée le ${dh(p.cree)}</p>`:''}<div class="row"><button type="button" class="b sec sm" data-ra="man">Gérer toutes les pièces…</button><button type="button" class="b sec sm" data-ra="imp">Récupérer d'un autre dossier…</button></div>`}`,isNew?[{l:'Plus tard',c:'sec'},{l:'Valider',v:1}]:[{l:'Supprimer la pièce',c:'warn',v:2},{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);
+ $$('#dlgB [data-cn]').forEach(b=>b.onclick=()=>{const n=b.dataset.cn,i=$('#dlgB [name='+n+']');let v=b.dataset.cv;if(n==='nom'&&['Chambre','WC','Salle de bains','Bureau','Salle d\'eau'].includes(v)){const k=d.pieces.filter(q=>q!==p&&String(q.nom).replace(/ \d+$/,'')===v).length;if(k)v=v+' '+(k+1)}i.value=v;$$('#dlgB [data-cn='+n+']').forEach(x=>x.classList.toggle('on',x===b))});
+ $$('#dlgB [data-ra]').forEach(b=>b.onclick=()=>{$('#dlg').close();setTimeout(()=>(b.dataset.ra==='man'?$('#manRooms'):$('#impRooms')).click(),60)});
+ const r=await pr;if(!r)return;if(r.v===2){$('#delRoom').click();return}
+ const v=r.vals;if(v.nom.trim())p.nom=v.nom.trim();if(v.niv.trim())p.niv=v.niv.trim();p.hsp=v.hsp.trim();p.type=v.type;if(!isNew){p.frac=!!v.frac;p.douteux=!!v.dout}
+ if(num(p.hsp)>0&&!d.hsp)d.hsp=p.hsp;save();renderRel()}
 $('#manRooms').onclick=async()=>{const d=D();if(!d)return;
  const r=await ask('Gérer les pièces du dossier',`<p class="muted">Renommez directement, changez le niveau, ou cochez « Supprimer ».</p><div style="display:grid;gap:8px">${d.pieces.map((p,i)=>`<div style="display:grid;grid-template-columns:1fr 90px auto;gap:6px;align-items:end"><label>Pièce${p.cree?` <small class="muted">créée le ${dh(p.cree)}</small>`:''}<input name="n${i}" value="${esc(p.nom)}" list="noms"></label><label>Niveau<input name="v${i}" value="${esc(p.niv)}" list="nivs"></label><label class="ck"><input type="checkbox" name="x${i}">Supprimer</label></div>`).join('')}</div>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);if(!r)return;
  const del=d.pieces.filter((p,i)=>r.vals['x'+i]);
@@ -407,18 +515,30 @@ $('#rNomS').onchange=e=>{const p=R(),v=e.target.value;if(!p)return;if(!v){$('#rN
 $('#rNivS').onchange=e=>{const p=R(),v=e.target.value;if(!p)return;if(!v){$('#rNiv').focus();$('#rNiv').select();return}p.niv=v;$('#rNiv').value=v;save();drawSk();fillRoomSel();kpis()};
 [['#rNom','nom'],['#rNiv','niv'],['#rHsp','hsp'],['#rDed','ded']].forEach(([s,k])=>$(s).addEventListener('input',e=>{const p=R();if(!p)return;p[k]=e.target.value;if(k==='hsp'){const d=D();if(d&&!d.hsp&&num(p.hsp)>=1.8&&num(p.hsp)<=6){clearTimeout(window._hspT);window._hspT=setTimeout(()=>{if(!d.hsp&&num(p.hsp)>0){d.hsp=p.hsp;save();toast('Hauteur '+p.hsp+' m proposée pour les prochaines pièces du dossier')}},1500)}}save();if(k!=='hsp')drawSk();if(k==='nom'||k==='niv')fillRoomSel();kpis()}));
 $('#rTri').onchange=e=>{const p=R();if(!p)return;p.tri=e.target.checked;if(!Array.isArray(p.diags))p.diags=diagList(p);if(p.tri&&!p.diags.length&&p.murs.length>=4)p.diags.push({a:0,b:2,l:''});save();renderRel();if(p.tri)toast('Choisissez les coins de la diagonale, puis mesurez')};
-function fillRoomSel(){const d=D();$('#roomSel').innerHTML=d.pieces.map(p=>`<option value="${p.id}"${p.id===roomId?' selected':''}>${esc(p.niv)} · ${esc(p.nom)} (${fmt(surfRet(p))} m²)</option>`).join('')}
+function roomState(p){const g=geom(p);return g.closed&&p.murs.length&&!p.murs.some(m=>m.est)&&!g.calc?'ok':p.murs.length?'mid':''}
+function fillChips(){const d=D();if(!d)return;const multi=new Set(d.pieces.map(p=>p.niv)).size>1;$('#roomChips').innerHTML=d.pieces.map(p=>{const st=roomState(p);return`<button type="button" class="chip${p.id===roomId?' on':''}" data-room="${p.id}"><span class="dot ${st}"></span>${multi?esc(p.niv)+' · ':''}${esc(p.nom)} <small>${st==='ok'?fmt(surfRet(p))+' m²':st?'en cours':'à relever'}</small></button>`}).join('');
+ $$('[data-room]').forEach(b=>b.onclick=()=>{roomId=b.dataset.room;drawPts=null;if(roomState(R())!=='ok')relStep='murs';renderRel()});const on=$('#roomChips .chip.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+function fillRoomSel(){const d=D();fillChips();$('#roomSel').innerHTML=d.pieces.map(p=>`<option value="${p.id}"${p.id===roomId?' selected':''}>${esc(p.niv)} · ${esc(p.nom)} (${fmt(surfRet(p))} m²)</option>`).join('')}
 function renderRel(){const d=D();$('#relEmpty').hidden=!!d;$('#relBody').hidden=!d;if(!d)return;
  if(!R())roomId=d.pieces[0]?.id||null;if(!R()){newRoom();return}
  const p=R();fillRoomSel();$('#rNom').value=p.nom;$('#rNiv').value=p.niv;comboSync();$('#rHsp').value=p.hsp;$('#rDed').value=p.ded;$('#rTri').checked=!!p.tri;$('#rType').value=p.type||'vie';$('#rFrac').checked=!!p.frac;$('#rDout').checked=!!p.douteux;$('#rCree').textContent=p.cree?'Pièce créée le '+dh(p.cree):'';
- $('#drawBar').hidden=drawPts==null;if(v3?.o?.room&&v3.o.room!==p.id){stop3d();$('#v3r').hidden=true}
- drawSk();kpis();murTable();diagTable();ouvList();zList();turnUI()}
+ $('#drawBar').hidden=drawPts==null;$('#rTitle').textContent=p.nom;$('#rSub').textContent=[p.niv,(TYPES[p.type]||TYPES.vie)[0],num(p.hsp)>0?'HSP '+fmt(num(p.hsp))+' m':'HSP à saisir'].join(' · ');if(v3?.o?.room&&v3.o.room!==p.id){stop3d();$('#v3r').hidden=true}
+ drawSk();kpis();murTable();diagTable();ouvList();zList();turnUI();stepUI()}
+let relStep='murs';const STEPS=['murs','ouv','ded','syn'];
+function stepUI(){const p=R();if(!p)return;const st=roomState(p),no=(p.ouv||[]).length,nz=(p.zones||[]).length+Object.keys(p.ramp||{}).length;
+ $$('#steps button').forEach(b=>{const k=b.dataset.step,i=STEPS.indexOf(k);b.classList.toggle('on',k===relStep);const dn=k==='murs'?st==='ok':k==='ouv'?no>0:k==='ded'?nz>0:false;b.classList.toggle('done',dn);b.querySelector('span').textContent=dn?'✓':String(i+1)});
+ $$('.pane').forEach(x=>x.classList.toggle('on',x.dataset.pane===relStep));$('.wright').hidden=drawPts!=null;const i=STEPS.indexOf(relStep);$('#prevStep').style.visibility=i?'visible':'hidden';
+ const d=D(),ix=d.pieces.indexOf(p),nx=d.pieces[ix+1];$('#nextStep').textContent=i===0?'Suivant : ouvertures →':i===1?'Suivant : déductions →':i===2?'Voir la synthèse →':nx?'Pièce suivante : '+nx.nom+' →':'+ Nouvelle pièce'}
+$$('#steps button').forEach(b=>b.onclick=()=>{relStep=b.dataset.step;stepUI()});
+$('#prevStep').onclick=()=>{relStep=STEPS[Math.max(0,STEPS.indexOf(relStep)-1)];stepUI();$('#steps').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('#nextStep').onclick=()=>{const i=STEPS.indexOf(relStep);if(i<3){if(i===0&&roomState(R())!=='ok')toast('La pièce n\'est pas encore fermée : vous pourrez revenir aux murs');relStep=STEPS[i+1];stepUI();$('#steps').scrollIntoView({block:'nearest',behavior:'smooth'});return}const d=D(),p=R(),nx=d.pieces[d.pieces.indexOf(p)+1];if(nx){roomId=nx.id;drawPts=null;relStep=roomState(nx)==='ok'?'syn':'murs';renderRel();window.scrollTo({top:0,behavior:'smooth'})}else newRoom()};
 const nextEst=p=>p.murs.findIndex(m=>m.est);
 let act=null,actRoom=null;
 function tgt(p){if(actRoom!==p.id)act=null;if(act!=null&&act<p.murs.length)return act;return nextEst(p)}
 function nextAfter(p,k,wasEst){const n=p.murs.length;for(let j=1;j<n;j++){const i=(k+j)%n;if(p.murs[i].est)return i}return !wasEst&&k+1<n?k+1:null}
 function setAct(p,i){act=i;actRoom=p.id;$$('#murs tr[data-r]').forEach(r=>r.classList.toggle('nx',+r.dataset.r===tgt(p)));drawSk();turnUI()}
-function turnUI(){const p=R();if(!p)return;const k=tgt(p);$('.turns').style.display=k>=0?'none':'';
+function turnUI(){const p=R();if(!p)return;const k=tgt(p);$('.turns').style.display=k>=0?'none':'';const g0=geom(p),fin=g0.closed&&!g0.calc&&p.murs.length&&!p.murs.some(m=>m.est)&&k<0&&!p.free2;
+ $('#startBox').hidden=!!(p.murs.length||p.free)||drawPts!=null;$('#measBox').hidden=!(p.murs.length||p.free)||drawPts!=null||fin;$('#doneBox').hidden=!fin||drawPts!=null;$('#wallsBox').hidden=!p.murs.length;
  if(k>=0){$('#dirTxt').textContent='Prochaine cote :';$('#turnLbl').textContent=`mur ${k+1} (${p.murs[k].est?'dessiné ≈ ':'actuel '}${fmt(geom(p).walls[k]?.len)} m)`;$('#add').textContent='Coter le mur '+(k+1)}
  else{$('#dirTxt').textContent='Direction du prochain mur :';$('#add').textContent='Ajouter le mur';$('#turnLbl').textContent=!p.murs.length?'départ (premier mur)':turn===90?'à droite (90°)':turn===-90?'à gauche (90°)':(turn>0?'droite ':'gauche ')+Math.abs(turn)+'°'}
  $$('.turns button').forEach(b=>b.classList.toggle('on',b.dataset.t==String(turn)||(b.dataset.t==='x'&&Math.abs(turn)!==90)))}
@@ -452,7 +572,7 @@ function kpis(){const p=R();if(!p)return;const g=geom(p);surfCard();synthese();$
  const ne=p.murs.filter(m=>m.est).length;let f='–',bad=false;
  if(g.tri==='ok')f=g.res>0.02?'écart '+fmt(g.res*100,0)+' cm':'triangulée';bad=g.tri==='ok'&&g.res>0.02;if(g.tri==='ok');else if(ne){f=ne+' mur(s) à coter';bad=true}else if(p.murs.length>=3){if(!g.calc)f='écart '+Math.round(g.gap*100)+' cm';else{f='dernier mur calculé : '+fmt(g.walls[g.walls.length-1].len)+' m';bad=true}}
  const pc=g.per?g.gap/g.per:0,al=$('#closeAlert'),warn=g.tri!=='ok'&&!ne&&p.murs.length>=3&&g.calc&&!g.lastEst&&pc<0.2;
- if(g.fit)f='remise à l\'échelle (angles ajustés de '+fmt(g.fit.da,0)+'° max)';else if(g.closed&&!g.calc&&g.tri!=='ok'&&g.gap>=0.05)f='écart '+Math.round(g.gap*100)+' cm ('+fmt(pc*100,1)+' %) réparti';
+ if(g.fit)f='remise à l\'échelle (angles ajustés de '+fmt(g.fit.da,0)+'° max)';else if(!ne&&g.closed&&!g.calc&&g.tri!=='ok'&&g.gap>=0.05)f='écart '+Math.round(g.gap*100)+' cm ('+fmt(pc*100,1)+' %) réparti';
  al.hidden=!warn;if(warn)al.innerHTML=`<b>⚠ La pièce ne se referme pas :</b> écart de ${Math.round(g.gap*100)} cm, soit ${fmt(pc*100,1)} % du périmètre (tolérance 5 %). Vérifiez une cote ou un angle (touchez le mur pour le remesurer). Si la pièce n'est pas finie, continuez le relevé.`;
  $('#kF').textContent=f;$('#kFbox').classList.toggle('bad',bad||warn)}
 function murTable(){const p=R(),g=geom(p),k=tgt(p);
@@ -514,17 +634,17 @@ $('#sk').addEventListener('pointerdown',e=>{
  drawPts.push([x,y]);drawSk()});
 function fitBox(b,svg,m=0.8,minW=4){const W=svg.clientWidth||600,H=svg.clientHeight||400;let w=Math.max(b.x1-b.x0+2*m,minW),h=Math.max(b.y1-b.y0+2*m,minW*H/W);if(w/h<W/H)w=h*W/H;else h=w*H/W;return{x:(b.x0+b.x1)/2-w/2,y:(b.y0+b.y1)/2-h/2,w,h}}
 function drawSk(){const p=R(),svg=$('#sk');if(!p)return;
- if(drawPts!=null){const W=svg.clientWidth||600,H=svg.clientHeight||400,w=10,h=w*H/W;skView={x:-1,y:-1,w,h};svg.setAttribute('viewBox',`-1 -1 ${w} ${h}`);const k=1.1;
+ if(drawPts!=null){const W=svg.clientWidth||600,H=svg.clientHeight||400,w=10,h=w*H/W;skView={x:-1,y:-1,w,h};svg.setAttribute('viewBox',`-1 -1 ${w} ${h}`);const k=1.1,mp=w/W;
   let s='';for(let x=-1;x<=w;x++)s+=`<line x1="${x}" y1="-1" x2="${x}" y2="${h}" stroke="#e5e7eb" stroke-width="0.02"/>`;for(let y=-1;y<=h;y++)s+=`<line x1="-1" y1="${y}" x2="${w}" y2="${y}" stroke="#e5e7eb" stroke-width="0.02"/>`;
-  if(drawPts.length>1)s+=`<polyline points="${drawPts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#1F2937" stroke-width="0.045"/>`;
-  drawPts.forEach((q,i)=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${i?0.045:0.08}" fill="${i?'#1F2937':'#3D7A5C'}"/>`);
+  if(drawPts.length>1)s+=`<polyline points="${drawPts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#1F2937" stroke-width="${3*mp}"/>`;
+  drawPts.forEach((q,i)=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${(i?6:10)*mp}" fill="${i?'#1F2937':'#3D7A5C'}"/>`);
   if(!drawPts.length)s+=`<text x="${w/2-1}" y="${h/2-1}" font-size="0.35" text-anchor="middle" fill="#6b7280">Touchez le premier coin</text>`;
   svg.innerHTML=s;return}
  skView=null;const q={...p,x:0,y:0,r:0,m:false};const g=geom(q),k0=tgt(p);
  const pts=g.pts;let b={x0:0,y0:0,x1:0,y1:0};pts.forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
  const end=pts[pts.length-1],h=p.murs.length?g.head+turn*RAD:(p.a0||0)*RAD,nx=[end[0]+Math.cos(h)*0.9,end[1]+Math.sin(h)*0.9];[nx].forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
  const v0=fitBox(b,svg,1.2,4),k0f=Math.max(1,v0.w/9),vF=fitBox(b,svg,1.25*k0f,4);if(skZ.room!==p.id||skZ.n!==p.murs.length&&skZ.f===1){skZ.room=p.id;skZ.n=p.murs.length;skZ.f=1;skZ.dx=0;skZ.dy=0}
- const v={w:vF.w/skZ.f,h:vF.h/skZ.f};v.x=vF.x+vF.w/2+skZ.dx-v.w/2;v.y=vF.y+vF.h/2+skZ.dy-v.h/2;skCur={...v,base:vF};svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);const k=Math.max(0.42,vF.w/10)/Math.pow(skZ.f,0.8);
+ const v={w:vF.w/skZ.f,h:vF.h/skZ.f};v.x=vF.x+vF.w/2+skZ.dx-v.w/2;v.y=vF.y+vF.h/2+skZ.dy-v.h/2;skCur={...v,base:vF};svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);const k=Math.max(0.3,84*vF.w/(svg.clientWidth||600))/Math.pow(skZ.f,0.8);
  let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#BE4D25"/></marker></defs>`;
  if(g.closed){s+=roomSVG(q,{nums:true,k,hl:k0>=0?k0:null,cin:false,out:true});if(p.tri&&g.poly.length>=4)diagList(p).forEach(d=>{const A=g.poly[d.a],B=g.poly[d.b];if(!A||!B||!okDiag(d,g.poly.length))return;const dv=num(d.l);s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#2563eb" stroke-width="${0.025*k}"${dv>0?'':` stroke-dasharray="${0.1*k} ${0.08*k}"`}/>`;if(dv>0){const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];s+=`<text x="${m[0]}" y="${m[1]}" font-size="${0.18*k}" fill="#2563eb" text-anchor="middle">${fmt(dv)}</text>`}});
   if(p.tri)g.poly.forEach((c,i)=>s+=`<text x="${c[0]}" y="${c[1]}" dx="${-0.18*k}" dy="${-0.12*k}" font-size="${0.22*k}" font-weight="700" fill="#2563eb">${L8(i)}</text>`)}
@@ -704,7 +824,7 @@ function onMeasure(m){m=Math.round(m*1000)/1000;navigator.vibrate?.(40);
  if(t.id==='len')t.focus();
  if(dlgOpen){const L=$$('#dlgB input.len').filter(i=>i.offsetParent),n=L[L.indexOf(t)+1];if(n){n.focus();n.select?.()}else t.focus()}}
 window.simulerMesure=onMeasure; // test sans Disto (console)
-function setBt(name){bt=name;const b=$('#btBtn');b.classList.toggle('on',!!name);b.textContent=name?'Disto : '+name:'Connecter le Disto'}
+function setBt(name){bt=name;const b=$('#btBtn');b.classList.toggle('on',!!name);b.textContent=name?'Disto ✓':'Disto';b.title=name?'Disto connecté : '+name:'Connecter le télémètre laser en Bluetooth'}
 $('#btBtn').onclick=async()=>{
  if(!navigator.bluetooth){await ask('Bluetooth indisponible ici',`<p>Ce navigateur ne permet pas la connexion directe au Disto.</p><ul><li><b>Android</b> : ouvrir l'appli dans Chrome.</li><li><b>PC Windows</b> : Chrome ou Edge.</li><li><b>iPhone</b> : navigateur Bluefy, ou activer le mode clavier du Disto : la mesure s'écrit alors dans le champ sélectionné.</li></ul><p>La saisie manuelle reste possible partout.</p>`,[{l:'Compris',v:1}]);return}
  if(bt){toast('Disto déjà connecté');return}
@@ -758,7 +878,7 @@ function snap(p){snapHL=null;const thr=Math.max(0.12,cam.w/30),e=(num($('#ep').v
  if(dt!=null){p.x+=best.t[0]*dt;p.y+=best.t[1]*dt}
  snapHL={p:p.id,ia:best.ia,q:best.q.id,ib:best.ib}}
 function drawEd(){if(!cam)return;const r=ed.getBoundingClientRect(),h=cam.w*(r.height/(r.width||1));ed.setAttribute('viewBox',`${cam.x} ${cam.y} ${cam.w} ${h}`);
- const k=Math.min(2.5,Math.max(0.3,Math.pow(cam.w/14,0.8)));let s='';
+ const k=Math.min(3,Math.max(0.15,84*cam.w/(($('#ed').clientWidth)||800)*Math.pow(14/cam.w,0.2)));let s='';
  // grille 1 m
  const g0x=Math.floor(cam.x),g0y=Math.floor(cam.y);if(cam.w<60){for(let x=g0x;x<cam.x+cam.w;x++)s+=`<line x1="${x}" y1="${cam.y}" x2="${x}" y2="${cam.y+h}" stroke="#eef0f3" stroke-width="${0.02*k}"/>`;for(let y=g0y;y<cam.y+h;y++)s+=`<line x1="${cam.x}" y1="${y}" x2="${cam.x+cam.w}" y2="${y}" stroke="#eef0f3" stroke-width="${0.02*k}"/>`}
  const LR=levelRooms(aNiv),kk=Math.min(k,2.5);
@@ -785,7 +905,7 @@ const selP=()=>levelRooms(aNiv).find(x=>x.id===sel);
 function selUI(){const p=selP();$('#aSel').textContent=p?`${p.nom} (${fmt(surfRet(p))} m², rotation ${fmt(((p.r%360)+360)%360,0)}°${p.m?', miroir':''})`:'aucune';
  $$('#aTools button').forEach(b=>{if(b.id!=='aFit'&&b.id!=='a3d')b.disabled=!p||mode!=='sel'});
  const H=$('#aHint');H.classList.toggle('acc',mode!=='sel');
- H.textContent=mode==='a1'?`Touchez le mur de « ${p?.nom} » à accoler.`:mode==='a2'?'Touchez maintenant le mur de la pièce voisine contre lequel la placer.':mode==='adj'?'Pièce accolée. Ajustez l\'alignement si besoin, puis Terminer.':'Touchez une pièce pour la sélectionner, faites-la glisser pour la déplacer. Pincez ou molette pour zoomer.';
+ H.textContent=mode==='a1'?`Touchez le mur de « ${p?.nom} » à accoler.`:mode==='a2'?'Touchez maintenant le mur de la pièce voisine contre lequel la placer.':mode==='adj'?'Pièce accolée. Ajustez l\'alignement si besoin, puis Terminer.':'Faites glisser chaque pièce à sa place : avec l\'aimant, elle se colle à sa voisine. Pour un placement exact, touchez la pièce puis « Accoler ». Pincez ou molette pour zoomer.';
  $('#accPanel').hidden=mode==='sel';$('#accTxt').textContent=mode==='adj'?`« ${acc.p.nom} » contre « ${acc.q.nom} »`:'Accoler : choisissez les deux murs';
  $$('#accAl button').forEach(b=>b.classList.toggle('on',b.dataset.al===accAl))}
 $$('[data-rot]').forEach(b=>b.onclick=()=>{const p=selP();if(!p)return;const g=wgeom(p),c=centroid(g.wp);p.r=(p.r||0)+ +b.dataset.rot;const g2=wgeom(p),c2=centroid(g2.wp);p.x+=c[0]-c2[0];p.y+=c[1]-c2[1];save();drawEd();selUI()});
@@ -1014,7 +1134,7 @@ $('#xJson').onclick=()=>dl(new Blob([JSON.stringify({app:'releve-plans',v:1,doss
 
 /* ---------- nouveautés ---------- */
 window.__rp={geom,R,D,save,renderRel,wallSurf};
-const NEWS=[['5.9','17/12/2026',['Escalier au-dessus d\'un autre local (plancher en pente dessous) : emprise déduite de toutes les surfaces, plancher compris ; sous-face dessinée en 3D.']],['5.8','17/12/2026',['Escalier : sens de montée et hauteur à monter, marches dessinées sur le croquis et volée en 3D ; option « espace sous la volée » : la partie où il reste au moins 1,80 m sous la sous-face est comptée.','Pièce dessinée à main levée puis cotée : elle se remet à l\'échelle toute seule (angles ajustés, plus de 5e mur calculé). Les angles proches de 90° sont redressés.','Listes rapides : Séjour, Cuisine, Chambre, Salle de bains, WC et Sous-sol, RDC, Étage 1, Étage 2, avec saisie libre à côté.','Hauteur sous plafond par défaut du dossier (à la création ou en touchant le nom du dossier), reprise pour chaque nouvelle pièce.','Porte double (2 vantaux).','Portes et fenêtres : distance mesurée depuis le début OU la fin du mur.','Murs arrondis : bouton ⌒ dans le tableau des murs (corde + flèche) : surface et longueur développée calculées.','Croquis : points de dessin plus fins, nom de la pièce ajusté à sa taille, cotes et numéros à l\'extérieur dès les premiers murs.']],['5.7','17/12/2026',['Croquis et assemblage : numéros de murs, cotes, noms et points plus petits, réduits sur les murs courts et adaptés au zoom (les textes grossissent moins vite que le plan quand on zoome).']],['5.6','17/12/2026',['3D : les cotes et surfaces se retournent selon le côté d\'où l\'on regarde (plus de texte à l\'envers).']],['5.5','17/12/2026',['3D : cliquez un mur ou un rampant pour afficher directement dessus sa surface et toutes ses cotes (touchez ailleurs pour fermer).','3D : la longueur de chaque mur est cotée au niveau du sol (et non plus en haut du mur, où la longueur peut être différente sous un rampant).']],['5.4','17/12/2026',['Portes-fenêtres, baies vitrées et fenêtres de toit ; formes cintrée et ronde ; hauteur d\'allège des fenêtres.','Fenêtres de toit posées sur les rampants (plan, 3D, surfaces vitrées).','Vue détaillée d\'un mur ou d\'un rampant : surface au milieu et toutes les cotes autour (double-clic sur le croquis ou bouton « Mur n » de la synthèse).','Cotes de la 3D lisibles de dessus comme de côté.','Éléments, trémies, gaines… placés à partir de 2 murs (distance à chacun).','Surface de plancher : les demi-cloisons ne sont plus ajoutées par défaut (option dans Export).','Cette fenêtre des nouveautés (cliquez sur le numéro de version pour la revoir).']],
+const NEWS=[['6.0','17/12/2026',['Nouvelle interface, plus simple : une barre d\'onglets en bas sur téléphone (Dossiers, Pièces, Plan, Export).','Chaque pièce se relève en 4 étapes : 1 Murs, 2 Ouvertures, 3 Déductions, 4 Synthèse, avec un bouton « Suivant ».','Nouvelle pièce : nom, niveau, hauteur et type choisis en un geste ; puis 3 façons de relever (dessin au doigt, rectangle, mur par mur).','Les pièces du dossier sont des pastilles en haut (vert = terminée, jaune = en cours).','Portes, fenêtres et déductions : grosses vignettes à toucher.','Menu ⋮ en haut : compte Google, aide, nouveautés, import d\'un dossier.']],['5.9','17/12/2026',['Escalier au-dessus d\'un autre local (plancher en pente dessous) : emprise déduite de toutes les surfaces, plancher compris ; sous-face dessinée en 3D.']],['5.8','17/12/2026',['Escalier : sens de montée et hauteur à monter, marches dessinées sur le croquis et volée en 3D ; option « espace sous la volée » : la partie où il reste au moins 1,80 m sous la sous-face est comptée.','Pièce dessinée à main levée puis cotée : elle se remet à l\'échelle toute seule (angles ajustés, plus de 5e mur calculé). Les angles proches de 90° sont redressés.','Listes rapides : Séjour, Cuisine, Chambre, Salle de bains, WC et Sous-sol, RDC, Étage 1, Étage 2, avec saisie libre à côté.','Hauteur sous plafond par défaut du dossier (à la création ou en touchant le nom du dossier), reprise pour chaque nouvelle pièce.','Porte double (2 vantaux).','Portes et fenêtres : distance mesurée depuis le début OU la fin du mur.','Murs arrondis : bouton ⌒ dans le tableau des murs (corde + flèche) : surface et longueur développée calculées.','Croquis : points de dessin plus fins, nom de la pièce ajusté à sa taille, cotes et numéros à l\'extérieur dès les premiers murs.']],['5.7','17/12/2026',['Croquis et assemblage : numéros de murs, cotes, noms et points plus petits, réduits sur les murs courts et adaptés au zoom (les textes grossissent moins vite que le plan quand on zoome).']],['5.6','17/12/2026',['3D : les cotes et surfaces se retournent selon le côté d\'où l\'on regarde (plus de texte à l\'envers).']],['5.5','17/12/2026',['3D : cliquez un mur ou un rampant pour afficher directement dessus sa surface et toutes ses cotes (touchez ailleurs pour fermer).','3D : la longueur de chaque mur est cotée au niveau du sol (et non plus en haut du mur, où la longueur peut être différente sous un rampant).']],['5.4','17/12/2026',['Portes-fenêtres, baies vitrées et fenêtres de toit ; formes cintrée et ronde ; hauteur d\'allège des fenêtres.','Fenêtres de toit posées sur les rampants (plan, 3D, surfaces vitrées).','Vue détaillée d\'un mur ou d\'un rampant : surface au milieu et toutes les cotes autour (double-clic sur le croquis ou bouton « Mur n » de la synthèse).','Cotes de la 3D lisibles de dessus comme de côté.','Éléments, trémies, gaines… placés à partir de 2 murs (distance à chacun).','Surface de plancher : les demi-cloisons ne sont plus ajoutées par défaut (option dans Export).','Cette fenêtre des nouveautés (cliquez sur le numéro de version pour la revoir).']],
  ['5.3','17/12/2026',['3D : plafond en pente des rampants, surfaces écrites au sol, cotes en cm sur les murs.']],
  ['5.2','17/12/2026',['Alerte si la pièce ne se referme pas à 5 % près.']],
  ['5.1','17/12/2026',['Zoom sur le croquis, cotes à l\'extérieur, vue 3D de la pièce, cheminées et poteaux, synthèse de la pièce, correction du mur ajouté en trop.']]];
