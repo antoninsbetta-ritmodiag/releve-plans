@@ -84,7 +84,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.2</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.3</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -583,7 +583,7 @@ function synthese(){const p=R(),el=$('#rSyn');if(!el||!p)return;const g=geom(p);
  ${pl?`<tr><td>Rampants (surface en pente)</td><td class="n">${fmt(pl.rampant)}</td></tr><tr><td>Plafond plat</td><td class="n">${fmt(pl.plat)}</td></tr>`:`<tr><td>Plafond</td><td class="n">${fmt(s.area)}</td></tr>`}
  </tbody></table>`;
  const ow=i=>(p.ouv||[]).filter(o=>o.w===i);let tb=0,tn=0;
- h+=`<h4>Murs${H?' (hauteur '+fmt(H)+' m)':''}</h4><table><thead><tr><th>Mur</th><th class="n">Longueur</th><th class="n">Surface brute</th><th class="n">Ouvertures</th><th class="n">Surface nette</th></tr></thead><tbody>`+g.walls.map((w,i)=>{const o=ow(i).reduce((a,x)=>a+ouvS(x),0),b=H?w.len*H:null;if(b){tb+=b;tn+=b-o}return`<tr><td>${i+1}</td><td class="n">${fmt(w.len)} m</td><td class="n">${b?fmt(b):'–'}</td><td class="n">${o?fmt(o)+' ('+ow(i).length+')':''}</td><td class="n">${b?fmt(b-o):'–'}</td></tr>`}).join('')+`<tr style="font-weight:700"><td>Total</td><td class="n">${fmt(g.perim)} m</td><td class="n">${H?fmt(tb):'–'}</td><td></td><td class="n">${H?fmt(tn):'–'}</td></tr></tbody></table>${H?'':'<p class="muted">Saisissez la hauteur sous plafond pour les surfaces de murs.</p>'}`;
+ h+=`<h4>Murs${H?' (hauteur '+fmt(H)+' m)':''}</h4><table><thead><tr><th>Mur</th><th class="n">Longueur</th><th class="n">Surface brute</th><th class="n">Ouvertures</th><th class="n">Surface nette</th></tr></thead><tbody>`+g.walls.map((w,i)=>{const o=ow(i).reduce((a,x)=>a+ouvS(x),0),b=H?wallSurf(p,g,i,H):null;if(b){tb+=b;tn+=b-o}return`<tr><td>${i+1}</td><td class="n">${fmt(w.len)} m</td><td class="n">${b?fmt(b):'–'}</td><td class="n">${o?fmt(o)+' ('+ow(i).length+')':''}</td><td class="n">${b?fmt(b-o):'–'}</td></tr>`}).join('')+`<tr style="font-weight:700"><td>Total</td><td class="n">${fmt(g.perim)} m</td><td class="n">${H?fmt(tb):'–'}</td><td></td><td class="n">${H?fmt(tn):'–'}</td></tr></tbody></table>${H?'':'<p class="muted">Saisissez la hauteur sous plafond pour les surfaces de murs.</p>'}`;
  const rows=[];const R0=p.ramp||{};Object.keys(R0).forEach(i=>{const cc=rampCalc(R0[i]),w=g.walls[+i];if(!w||!(cc.d>0))return;rows.push([`Rampant mur ${+i+1}`,isFinite(cc.d)?`1,80 m à ${fmt(cc.d)} m`:'pièce entière',isFinite(cc.d)?'≈ '+fmt(cc.d*w.len):fmt(s.area),[1,1,1,!!D().sdpBas]])});
  (p.zones||[]).forEach(z=>{const k=z.k;rows.push([zName(z)+` (mur ${z.w+1})`,zDim(z),fmt(zS(z)),k==='tremie'?[1,1,1,1]:k==='bas'?[1,1,1,!!D().sdpBas]:[1,1,1,0]])});
  if(num(p.ded)>0)rows.push(['Autre surface < 1,80 m','saisie directe',fmt(num(p.ded)),[1,1,1,!!D().sdpBas]]);
@@ -767,6 +767,10 @@ function wallCuts(rooms){// ouvertures propres + reprises de la pièce voisine, 
    const pr=v=>dot(sub(v,wb.a),ub),s0=Math.max(0,Math.min(pr(P1),pr(P2))),s1=Math.min(wb.len,Math.max(pr(P1),pr(P2)));if(s1-s0<0.05)return;
    if((B.p.ouv||[]).some(ob=>ob.w===wb.i&&Math.min((num(ob.o)||0)+(num(ob.l)||0),s1)-Math.max(num(ob.o)||0,s0)>0.05))return;add(B.p,wb.i,{...c,s0,s1})})})}));
  return cuts}
+/* hauteur du plafond en un point (rampants : mur bas hm → plafond H sur la projection dep) */
+function ceilZ(p,walls,sg,Hh){const R0=p.ramp||{},L=[];Object.keys(R0).forEach(i=>{const r=R0[i],w=walls[+i];if(!w)return;const c=rampCalc(r),hm=num(r.hm),H=num(r.H)>0?num(r.H):Hh;if(!(c.dep>0)||!(hm>=0)||H<=hm)return;const u=unit(sub(w.b,w.a));L.push({a:w.a,n:[-u[1]*sg,u[0]*sg],hm,k:(H-hm)/c.dep,H})});
+ const f=q=>{let z=Hh;L.forEach(r=>{const d=Math.max(0,dot(sub(q,r.a),r.n));z=Math.min(z,r.hm+d*r.k)});return z};f.n=L.length;return f}
+function wallSurf(p,g,i,Hh){g=g||geom(p);const w=g.walls[i];if(!w)return 0;const z=ceilZ(p,g.walls,Math.sign(sArea(g.poly))||1,Hh);if(!z.n)return w.len*Hh;const u=unit(sub(w.b,w.a)),N=60;let s=0;for(let k=0;k<N;k++){const s0=w.len*k/N,s1=w.len*(k+1)/N;s+=(z([w.a[0]+u[0]*s0,w.a[1]+u[1]*s0])+z([w.a[0]+u[0]*s1,w.a[1]+u[1]*s1]))/2*(s1-s0)}return s}
 async function show3d(o){o=o||{};const box=$(o.box||'#v3'),msgEl=$(o.msg||'#v3msg');box.hidden=false;box.scrollIntoView({block:'start',behavior:'smooth'});
  if(!window.THREE||!window.THREE.OrbitControls){msgEl.textContent='Chargement…';try{if(!window.THREE)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!THREE.OrbitControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')}catch(e){msgEl.textContent='3D indisponible : il faut une connexion internet la première fois.';return}}
  msgEl.textContent='';stop3d();
@@ -774,24 +778,63 @@ async function show3d(o){o=o||{};const box=$(o.box||'#v3'),msgEl=$(o.msg||'#v3ms
  const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(W,H);el.innerHTML='';el.appendChild(ren.domElement);
  const sc=new T.Scene();sc.background=new T.Color(0xeef1f4);sc.add(new T.HemisphereLight(0xffffff,0x9aa3ad,0.95));const dl=new T.DirectionalLight(0xffffff,0.55);dl.position.set(8,18,6);sc.add(dl);
  const rooms=o.rooms||levelRooms(aNiv),b=bounds(rooms),cx=(b.x0+b.x1)/2,cz=(b.y0+b.y1)/2,e=(num($('#ep').value)||10)/100,t=Math.max(0.05,e/2);
- const wallM=new T.MeshLambertMaterial({color:0xece7de}),glassM=new T.MeshLambertMaterial({color:0x8fb8de,transparent:true,opacity:0.45}),pal=[0xa9d3bb,0xf0cf9a,0xaec4e8,0xeab3a8,0xc9b6e2,0xcfdc9e];
- const cuts=wallCuts(rooms),lab=box.querySelector('.v3lab')?.checked!==false,labs=[],span0=Math.max(b.x1-b.x0,b.y1-b.y0,3),ls=Math.min(0.6,Math.max(0.22,span0/30));
- const spr=(lines,pos,col,sz)=>{const cv=document.createElement('canvas'),fs=44,pd=14;const c2=cv.getContext('2d');c2.font=`600 ${fs}px Roboto,Arial,sans-serif`;const wd=Math.max(...lines.map(t=>c2.measureText(t).width))+2*pd;cv.width=Math.ceil(wd);cv.height=lines.length*(fs+8)+2*pd;const c=cv.getContext('2d');c.fillStyle='rgba(255,255,255,0.88)';c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.rect(1.5,1.5,cv.width-3,cv.height-3);c.fill();c.stroke();c.font=`600 ${fs}px Roboto,Arial,sans-serif`;c.fillStyle=col;c.textBaseline='top';lines.forEach((t,i)=>c.fillText(t,pd,pd+i*(fs+8)));
-  const tx=new T.CanvasTexture(cv);tx.minFilter=T.LinearFilter;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));const hh=ls*sz*lines.length;sp.scale.set(hh*cv.width/cv.height,hh,1);sp.position.set(pos[0],pos[1],pos[2]);sp.renderOrder=10;sc.add(sp);return sp};
+ const wallM=new T.MeshLambertMaterial({color:0xece7de,side:T.DoubleSide}),glassM=new T.MeshLambertMaterial({color:0x8fb8de,transparent:true,opacity:0.45}),pal=[0xa9d3bb,0xf0cf9a,0xaec4e8,0xeab3a8,0xc9b6e2,0xcfdc9e];
+ const slopeM=new T.MeshLambertMaterial({color:0x9cc3e6,transparent:true,opacity:0.6,side:T.DoubleSide,depthWrite:false}),dimM=new T.LineBasicMaterial({color:0x2f7fd8});
+ const cuts=wallCuts(rooms),lab=box.querySelector('.v3lab')?.checked!==false;
+ const V=(q,y)=>new T.Vector3(q[0]-cx,y,q[1]-cz);
+ // texte dessiné sur une surface (sol, haut de mur, mur, rampant)
+ const tex=(lines,o2)=>{const fs=64,pd=o2.pill?28:10,lh=fs*1.18,cv=document.createElement('canvas'),c0=cv.getContext('2d');const F=l=>`${l.b?700:500} ${fs*(l.s||1)}px Roboto,Arial,sans-serif`;
+  let wd=0;lines.forEach(l=>{c0.font=F(l);wd=Math.max(wd,c0.measureText(l.t).width)});cv.width=Math.ceil(wd+2*pd);cv.height=Math.ceil(lines.reduce((a,l)=>a+lh*(l.s||1),0)+2*pd*0.6);const c=cv.getContext('2d');
+  if(o2.pill){c.fillStyle=o2.bg||'#2f7fd8';const r=cv.height/2;c.beginPath();c.moveTo(r,0);c.lineTo(cv.width-r,0);c.arc(cv.width-r,r,r,-Math.PI/2,Math.PI/2);c.lineTo(r,cv.height);c.arc(r,r,r,Math.PI/2,Math.PI*1.5);c.fill()}
+  let y=pd*0.6;lines.forEach(l=>{c.font=F(l);c.fillStyle=l.c||o2.col||'#1F2937';c.textAlign='center';c.textBaseline='top';c.fillText(l.t,cv.width/2,y+lh*(l.s||1)*0.08);y+=lh*(l.s||1)});
+  const tx=new T.CanvasTexture(cv);tx.anisotropy=4;tx.minFilter=T.LinearFilter;return{tx,ar:cv.width/cv.height}};
+ const decal=(lines,o2,pos,X,Y,width)=>{const{tx,ar}=tex(lines,o2),h=width/ar,me=new T.Mesh(new T.PlaneGeometry(width,h),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+  const Z=new T.Vector3().crossVectors(X,Y);me.matrixAutoUpdate=false;me.matrix.makeBasis(X,Y,Z);me.matrix.setPosition(pos);me.renderOrder=5;sc.add(me);return me};
  const slab=(w,u,no,x0,x1,y0,y1,th,m)=>{if(x1-x0<0.005||y1-y0<0.005)return;const c=(x0+x1)/2,g=new T.BoxGeometry(x1-x0,y1-y0,th),me=new T.Mesh(g,m);
   me.position.set(w.a[0]+u[0]*c+no[0]*th/2-cx,(y0+y1)/2,w.a[1]+u[1]*c+no[1]*th/2-cz);me.rotation.y=-Math.atan2(u[1],u[0]);sc.add(me)};
- rooms.forEach((p,ri)=>{const g=wgeom(p),Hh=num(p.hsp)>0?num(p.hsp):2.5;
+ const up=new T.Vector3(0,1,0),span0=Math.max(b.x1-b.x0,b.y1-b.y0,3),dimW=Math.min(0.5,Math.max(0.22,span0/28));
+ rooms.forEach((p,ri)=>{const g=wgeom(p),Hh=num(p.hsp)>0?num(p.hsp):2.5,zc=ceilZ(p,g.ww,g.sg,Hh);
   const sh=new T.Shape(g.wp.map(q=>new T.Vector2(q[0]-cx,q[1]-cz))),fl=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color:pal[ri%pal.length],side:T.DoubleSide}));fl.rotation.x=Math.PI/2;sc.add(fl);
-  if(lab){const c=centroid(g.wp),s0=S(p);labs.push(spr([p.nom,'Sol '+fmt(s0.area)+' m²',(s0.inC?'Carrez ':s0.inB?'Habitable ':'Utile ')+fmt(s0.hab)+' m²'],[c[0]-cx,0.06,c[1]-cz],'#2c5a44',1.15))}
-  g.ww.forEach(w=>{const u=unit(sub(w.b,w.a)),ni=inward(g,w),no=[-ni[0],-ni[1]];if(lab&&w.len>=0.05){const op=(p.ouv||[]).filter(x=>x.w===w.i).reduce((a,x)=>a+ouvS(x),0),m=[(w.a[0]+w.b[0])/2+ni[0]*0.25,(w.a[1]+w.b[1])/2+ni[1]*0.25];labs.push(spr(['Mur '+(w.i+1)+' · '+fmt(w.len)+' m',fmt(w.len)+' × '+fmt(Hh)+' = '+fmt(w.len*Hh)+' m²'].concat(op?['net '+fmt(w.len*Hh-op)+' m²']:[]),[m[0]-cx,Hh*0.55,m[1]-cz],'#1F2937',0.85))}const C=(cuts.get(p.id+'|'+w.i)||[]).map(c=>({...c,s0:Math.max(0,c.s0),s1:Math.min(w.len,c.s1)})).filter(c=>c.s1>c.s0).sort((a,b)=>a.s0-b.s0);
-   let x=0;C.forEach(c=>{slab(w,u,no,x,c.s0,0,Hh,t,wallM);const top=c.type==='fenetre'?Math.min(Hh,2.15):Math.min(Hh,c.h>0?c.h:2.04),bot=c.type==='fenetre'?Math.max(0,top-(c.h>0?c.h:1.25)):0;
-    slab(w,u,no,c.s0,c.s1,0,bot,t,wallM);slab(w,u,no,c.s0,c.s1,top,Hh,t,wallM);if(c.type==='fenetre')slab(w,u,no,c.s0,c.s1,bot,top,0.02,glassM);x=Math.max(x,c.s1)});
-   slab(w,u,no,x,w.len,0,Hh,t,wallM)});
-  (p.zones||[]).filter(z=>z.k==='elem').forEach(z=>{const w=g.ww[z.w];if(!w)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),L1=num(z.L)||0,l1=num(z.l)||0;if(!(L1>0&&l1>0))return;const a=(num(z.o)||0)+L1/2,e1=(num(z.e)||0)+l1/2,c=[w.a[0]+u[0]*a+ni[0]*e1,w.a[1]+u[1]*a+ni[1]*e1];
-   const me=new T.Mesh(z.f==='cyl'?new T.CylinderGeometry(L1/2,L1/2,Hh,28):new T.BoxGeometry(L1,Hh,l1),new T.MeshLambertMaterial({color:0x9ca3af}));me.position.set(c[0]-cx,Hh/2,c[1]-cz);if(z.f!=='cyl')me.rotation.y=-Math.atan2(u[1],u[0]);sc.add(me);
-   if(lab)labs.push(spr([zName(z),zDim(z)+' · '+fmt(zS(z))+' m²'],[c[0]-cx,Hh+0.15,c[1]-cz],'#6b7280',0.8))})});
- const span=Math.max(b.x1-b.x0,b.y1-b.y0,4),cam=new T.PerspectiveCamera(50,W/H,0.1,1000);cam.position.set(span*0.75,span*1.3,span*1.25);
- const ctl=new T.OrbitControls(cam,ren.domElement);ctl.target.set(0,0.8,0);ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.update();
+  // plafond en pente (rampants) : triangles subdivisés, hauteur = plafond calculé
+  if(zc.n){const P=g.wp.map(q=>new T.Vector2(q[0],q[1])),tri=T.ShapeUtils.triangulateShape(P,[]),pos=[],N=14;
+   tri.forEach(([i0,i1,i2])=>{const A=g.wp[i0],B=g.wp[i1],C=g.wp[i2],pt=(a,b2)=>{const c2=N-a-b2;return[(A[0]*a+B[0]*b2+C[0]*c2)/N,(A[1]*a+B[1]*b2+C[1]*c2)/N]};
+    const put=(q1,q2,q3)=>{const z1=zc(q1),z2=zc(q2),z3=zc(q3);if(Math.min(z1,z2,z3)>Hh-0.002)return;[[q1,z1],[q2,z2],[q3,z3]].forEach(([q,z])=>pos.push(q[0]-cx,z,q[1]-cz))};
+    for(let a=0;a<N;a++)for(let b2=0;b2<N-a;b2++){put(pt(a,b2),pt(a+1,b2),pt(a,b2+1));if(a+b2<N-1)put(pt(a+1,b2),pt(a+1,b2+1),pt(a,b2+1))}});
+   const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(pos,3));gg.computeVertexNormals();sc.add(new T.Mesh(gg,slopeM))}
+  // surfaces écrites au sol
+  if(lab){const s0=S(p),cl=sdpShare(p),c=centroid(g.wp);let bw=1e9;g.wp.forEach(q=>{});const xs=g.wp.map(q=>q[0]),ys=g.wp.map(q=>q[1]),rw=Math.max(...xs)-Math.min(...xs),rh=Math.max(...ys)-Math.min(...ys);
+   const ln=(k,v,on)=>({t:`${k} ${on?'':'('}${fmt(v)} m²${on?'':')'}`,c:on?'#1F2937':'#9ca3af'});
+   const L0=[{t:p.nom,b:1,c:'#2c5a44',s:1.15},ln('Carrez',s0.hab,s0.inC),ln('Habitable',s0.hab,s0.inB),ln('Réf. DPE',s0.hab,s0.inD),ln('Plancher',s0.sdp+cl,s0.inS)];
+   const{ar}=tex(L0,{});let wd=Math.min(rw*0.48,rh*0.48*ar,2.4);decal(L0,{},V(c,0.012),new T.Vector3(1,0,0),new T.Vector3(0,0,-1),Math.max(0.5,wd))}
+  g.ww.forEach(w=>{const u=unit(sub(w.b,w.a)),ni=inward(g,w),no=[-ni[0],-ni[1]],L=w.len;if(L<0.01)return;const at=s1=>[w.a[0]+u[0]*s1,w.a[1]+u[1]*s1],prof=s1=>zc(at(s1));
+   const C=(cuts.get(p.id+'|'+w.i)||[]).map(c=>({...c,s0:Math.max(0,c.s0),s1:Math.min(L,c.s1)})).filter(c=>c.s1-c.s0>0.02).sort((a,b2)=>a.s0-b2.s0);
+   const pmin=(s0,s1)=>{let m=1e9;for(let k=0;k<=8;k++)m=Math.min(m,prof(s0+(s1-s0)*k/8));return m};
+   // mur = contour avec la hauteur réelle (pignons sous rampant), portes en encoches, fenêtres en trous
+   const out=[[0,0]],holes=[];let last=0;C.forEach(c=>{if(c.s0<last)return;const pm=pmin(c.s0,c.s1);if(c.type==='fenetre'){const top=Math.min(2.15,pm-0.08),bot=Math.max(0.05,top-(c.h>0?c.h:1.25));if(top-bot>0.05){holes.push([[c.s0,bot],[c.s1,bot],[c.s1,top],[c.s0,top]]);slab(w,u,no,c.s0,c.s1,bot,top,0.02,glassM)}}
+    else{const dt=Math.min(c.h>0?c.h:2.04,pm-0.05);if(dt>0.1){out.push([c.s0,0],[c.s0,dt],[c.s1,dt],[c.s1,0]);last=c.s1}}});
+   out.push([L,0]);const NS=zc.n?Math.min(80,Math.max(2,Math.ceil(L/0.08))):1;for(let k=NS;k>=0;k--){const s1=L*k/NS;out.push([s1,prof(s1)])}
+   const pts=out.filter((q,i)=>!i||Math.hypot(q[0]-out[i-1][0],q[1]-out[i-1][1])>1e-4),shp=new T.Shape(pts.map(q=>new T.Vector2(q[0],q[1])));holes.forEach(hh=>shp.holes.push(new T.Path(hh.map(q=>new T.Vector2(q[0],q[1])))));
+   const X=new T.Vector3(u[0],0,u[1]),Z=new T.Vector3().crossVectors(X,up),mo=Z.x*no[0]+Z.z*no[1]>0,me=new T.Mesh(new T.ExtrudeGeometry(shp,{depth:t,bevelEnabled:false}),wallM);
+   me.matrixAutoUpdate=false;me.matrix.makeBasis(X,up,Z);me.matrix.setPosition(V(mo?w.a:[w.a[0]+no[0]*t,w.a[1]+no[1]*t],0));sc.add(me);
+   if(!lab)return;
+   // cote du mur sur le dessus, côté extérieur (comme une ligne de cote)
+   let top=0;for(let k=0;k<=20;k++)top=Math.max(top,prof(L*k/20));const off=t+0.14,yA=top+0.02,A=[w.a[0]+no[0]*off,w.a[1]+no[1]*off],B=[w.b[0]+no[0]*off,w.b[1]+no[1]*off];
+   const lg=new T.BufferGeometry().setFromPoints([V(A,yA),V(B,yA),V(w.a,yA),V([w.a[0]+no[0]*(off+0.08),w.a[1]+no[1]*(off+0.08)],yA),V(w.b,yA),V([w.b[0]+no[0]*(off+0.08),w.b[1]+no[1]*(off+0.08)],yA)]);sc.add(new T.LineSegments(lg,dimM));
+   let Xd=new T.Vector3(u[0],0,u[1]),Yd=new T.Vector3(no[0],0,no[1]);if(new T.Vector3().crossVectors(Xd,Yd).y<0)Xd.negate();
+   const lt=[{t:Math.round(L*100)+' cm',c:'#2f7fd8',b:1}],tw=Math.min(L*0.6,dimW*tex(lt,{}).ar);decal(lt,{},V([(A[0]+B[0])/2+no[0]*dimW*0.6,(A[1]+B[1])/2+no[1]*dimW*0.6],yA),Xd,Yd,tw);
+   // surface du mur, collée sur sa face intérieure
+   const op=(p.ouv||[]).filter(x=>x.w===w.i).reduce((a2,x)=>a2+ouvS(x),0),sw=wallSurf(p,null,w.i,Hh),pl=[{t:'Mur '+(w.i+1)+' · '+fmt(sw-op)+' m²',c:'#fff',b:1}];
+   let Xw=new T.Vector3(u[0],0,u[1]);const nW=new T.Vector3().crossVectors(Xw,up);if(nW.x*ni[0]+nW.z*ni[1]<0)Xw.negate();
+   const pw=Math.min(L*0.75,dimW*1.1*tex(pl,{pill:1}).ar),ym=Math.min(prof(L/2)*0.5,1.3);decal(pl,{pill:1},V([(w.a[0]+w.b[0])/2+ni[0]*0.015,(w.a[1]+w.b[1])/2+ni[1]*0.015],ym),Xw,up,pw)});
+  // surface des rampants, posée sur la pente
+  if(lab&&zc.n){const pc=plafond(p);Object.keys(p.ramp||{}).forEach(i=>{const r=p.ramp[i],w=g.ww[+i],c=rampCalc(r),hm=num(r.hm);if(!w||!(c.dep>0)||!(hm>=0))return;const Hr=num(r.H)>0?num(r.H):Hh,u=unit(sub(w.b,w.a)),ni=inward(g,w);
+   const m=[(w.a[0]+w.b[0])/2+ni[0]*c.dep/2,(w.a[1]+w.b[1])/2+ni[1]*c.dep/2],Ys=new T.Vector3(ni[0]*c.dep,Hr-hm,ni[1]*c.dep).normalize();let Xs=new T.Vector3(u[0],0,u[1]);if(new T.Vector3().crossVectors(Xs,Ys).y<0)Xs.negate();
+   const tl=[{t:'Rampant ≈ '+fmt(num(r.r)*w.len)+' m²',c:'#fff',b:1}];decal(tl,{pill:1,bg:'#2f7fd8'},V(m,zc(m)+0.02),Xs,Ys,Math.min(w.len*0.7,dimW*1.1*tex(tl,{pill:1}).ar))})}
+  (p.zones||[]).filter(z=>z.k==='elem').forEach(z=>{const w=g.ww[z.w];if(!w)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),L1=num(z.L)||0,l1=num(z.l)||0;if(!(L1>0&&l1>0))return;const a2=(num(z.o)||0)+L1/2,e1=(num(z.e)||0)+l1/2,c=[w.a[0]+u[0]*a2+ni[0]*e1,w.a[1]+u[1]*a2+ni[1]*e1],hz=zc(c);
+   const me=new T.Mesh(z.f==='cyl'?new T.CylinderGeometry(L1/2,L1/2,hz,28):new T.BoxGeometry(L1,hz,l1),new T.MeshLambertMaterial({color:0x9ca3af}));me.position.set(c[0]-cx,hz/2,c[1]-cz);if(z.f!=='cyl')me.rotation.y=-Math.atan2(u[1],u[0]);sc.add(me);
+   if(lab){const tl=[{t:zName(z),b:1,c:'#4b5563'},{t:fmt(zS(z))+' m²',c:'#4b5563'}];decal(tl,{},V([c[0]+ni[0]*(Math.max(L1,l1)/2+0.25),c[1]+ni[1]*(Math.max(L1,l1)/2+0.25)],0.014),new T.Vector3(1,0,0),new T.Vector3(0,0,-1),Math.min(1.4,dimW*1.6*tex(tl,{}).ar/2))}})});
+ const span=Math.max(b.x1-b.x0,b.y1-b.y0,4),cam=new T.PerspectiveCamera(50,W/H,0.1,1000);cam.position.set(span*0.55,span*1.35,span*1.0);
+ const ctl=new T.OrbitControls(cam,ren.domElement);ctl.target.set(0,0.6,0);ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.update();
  const loop=()=>{if(!v3)return;ctl.update();ren.render(sc,cam);v3.raf=requestAnimationFrame(loop)};v3={ren,raf:0,o};loop()}
 function stop3d(){if(v3){cancelAnimationFrame(v3.raf);v3.ren.dispose();v3=null}}
 $('#a3d').onclick=()=>show3d();
