@@ -13,6 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Se
 header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
 header b{font-size:18px}
 #dosName{opacity:.85;flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ver{font-size:12px;font-weight:600;opacity:.85;border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:3px 8px;white-space:nowrap}
 #btBtn{background:#fff;color:var(--g2);border:0;border-radius:22px;padding:8px 14px;font-weight:600;min-height:40px}
 #btBtn.on{background:#F2C84B;color:#282926}
 nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
@@ -80,7 +81,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v3.1</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
