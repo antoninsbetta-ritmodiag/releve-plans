@@ -84,7 +84,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.1</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.2</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -126,6 +126,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <div id="drawBar" class="hint acc" hidden><b>Dessin :</b> touchez les coins de la pièce dans l'ordre, puis touchez le premier coin pour fermer. Les traits s'alignent tout seuls à l'horizontale et à la verticale.<div class="row"><button class="b sec sm" id="drawUndo" type="button">Annuler le point</button><button class="b sm" id="drawEnd" type="button">Terminer</button><button class="b warn sm" id="drawCancel" type="button">Abandonner</button></div></div>
     <div class="skw"><svg id="sk" class="view"></svg><div class="zbar"><button id="zIn" type="button" aria-label="Zoomer">+</button><button id="zOut" type="button" aria-label="Dézoomer">−</button><button id="zFit" type="button" aria-label="Recentrer" style="font-size:15px">⤢</button></div></div>
     <div id="v3r" class="card" hidden><div class="row" style="justify-content:space-between;margin-top:0"><b>Vue 3D de la pièce</b><span class="muted" id="v3rmsg"></span><label class="ck"><input type="checkbox" class="v3lab" checked>Cotes et surfaces</label><button class="b sec sm" id="v3rx" type="button">Fermer la 3D</button></div><div id="v3rc" style="height:min(60vh,560px);border-radius:10px;overflow:hidden;background:#eef1f4;touch-action:none"></div><p class="muted">Tournez à 360° avec un doigt ou la souris (clic droit ou deux doigts pour déplacer), zoomez en pinçant ou à la molette.</p></div>
+    <div id="closeAlert" class="hint" hidden style="border-left:4px solid #BE4D25;background:#fdf1ec;color:#7a2e14"></div>
     <div class="kpi"><div><small>Surface habitable</small><strong id="kS">–</strong></div><div><small>Périmètre</small><strong id="kP">–</strong></div><div id="kFbox"><small>Fermeture</small><strong id="kF">–</strong></div></div>
     <div class="card">
       <div class="muted" style="margin-bottom:6px"><span id="dirTxt">Direction du prochain mur :</span> <b id="turnLbl"></b></div>
@@ -247,13 +248,13 @@ function geom(p){
    return{pts:P.concat([P[0]]),poly:P,walls,area:Math.abs(sArea(P)),perim:walls.reduce((s,w)=>s+w.len,0),gap:0,calc:false,closed:true,n:nM,head:0,tri:'ok',nd:DG.length,need:Math.max(0,nM-3),res:r.res,missing}}}
  const use=lastEst?M.slice(0,-1):M;const{pts,a}=turnPts(use,a0);
  const n=pts.length-1,x=pts[n][0],y=pts[n][1],gap=Math.hypot(x,y);let poly,calc=false;
- let adj=false;const per=use.reduce((s,m)=>s+(num(m.l)||0),0),tol=Math.min(0.15,Math.max(0.05,0.015*per));
+ let adj=false;const per=use.reduce((s,m)=>s+(num(m.l)||0),0),tol=Math.max(0.05,0.05*per);
  if(n<2)poly=pts.slice();else if(n>=3&&gap<tol){adj=true;let c=0;poly=pts.slice(0,n).map((q,i)=>{const f=per?c/per:0;c+=num(use[i].l)||0;return[q[0]-x*f,q[1]-y*f]})}else{poly=pts.slice();calc=true}
  const closed=poly.length>=3;
  const walls=[];const nw=closed?poly.length:poly.length-1;
  for(let i=0;i<nw;i++){const A=poly[i],B=poly[(i+1)%poly.length],last=i===poly.length-1;let est=!!M[i]?.est,cl=calc&&last;if(last&&lastEst){est=othersEst;cl=!othersEst}walls.push({a:A,b:B,len:adj&&M[i]&&!M[i].est&&!(last&&lastEst)?num(M[i].l):Math.hypot(B[0]-A[0],B[1]-A[1]),calc:cl&&!est,est})}
  const area=closed?Math.abs(sArea(poly)):0, perim=walls.reduce((s,w)=>s+w.len,0);
- return{pts,poly,walls,area,perim,gap,tol,calc:calc&&!lastEst?true:(lastEst&&!othersEst&&closed),closed,n:nM,head:a,tri,missing,lastEst};
+ return{pts,poly,walls,area,perim,gap,tol,per,calc:calc&&!lastEst?true:(lastEst&&!othersEst&&closed),closed,n:nM,head:a,tri,missing,lastEst};
 }
 function diagList(p){if(Array.isArray(p.diags))return p.diags;return Object.entries(p.diag||{}).filter(([i,v])=>num(v)>0).map(([i,v])=>({a:0,b:+i,l:num(v)}))}
 const okDiag=(d,n)=>d.a>=0&&d.b>=0&&d.a<n&&d.b<n&&d.a!==d.b&&Math.abs(d.a-d.b)!==1&&Math.abs(d.a-d.b)!==n-1;
@@ -427,7 +428,10 @@ $('#delRoom').onclick=async()=>{const p=R();const r=await ask('Supprimer la piè
 function kpis(){const p=R();if(!p)return;const g=geom(p);surfCard();synthese();$('#kS').textContent=g.closed?fmt(surfRet(p))+' m²':'–';$('#kP').textContent=g.closed?fmt(g.perim)+' m':'–';
  const ne=p.murs.filter(m=>m.est).length;let f='–',bad=false;
  if(g.tri==='ok')f=g.res>0.02?'écart '+fmt(g.res*100,0)+' cm':'triangulée';bad=g.tri==='ok'&&g.res>0.02;if(g.tri==='ok');else if(ne){f=ne+' mur(s) à coter';bad=true}else if(p.murs.length>=3){if(!g.calc)f='écart '+Math.round(g.gap*100)+' cm';else{f='dernier mur calculé : '+fmt(g.walls[g.walls.length-1].len)+' m';bad=true}}
- $('#kF').textContent=f;$('#kFbox').classList.toggle('bad',bad)}
+ const pc=g.per?g.gap/g.per:0,al=$('#closeAlert'),warn=g.tri!=='ok'&&!ne&&p.murs.length>=3&&g.calc&&!g.lastEst&&pc<0.2;
+ if(g.closed&&!g.calc&&g.tri!=='ok'&&g.gap>=0.05)f='écart '+Math.round(g.gap*100)+' cm ('+fmt(pc*100,1)+' %) réparti';
+ al.hidden=!warn;if(warn)al.innerHTML=`<b>⚠ La pièce ne se referme pas :</b> écart de ${Math.round(g.gap*100)} cm, soit ${fmt(pc*100,1)} % du périmètre (tolérance 5 %). Vérifiez une cote ou un angle (touchez le mur pour le remesurer). Si la pièce n'est pas finie, continuez le relevé.`;
+ $('#kF').textContent=f;$('#kFbox').classList.toggle('bad',bad||warn)}
 function murTable(){const p=R(),g=geom(p),k=tgt(p);
  let h=p.murs.map((m,i)=>{const est=m.est,ph=est?'≈ '+fmt(g.walls[i]?.len):'';return`<tr data-r="${i}" class="${i===k?'nx':est?'est':''}"><td><b>${i+1}</b>${p.tri?` <span class="muted">${L8(i)}→${L8(i+1===p.murs.length?0:i+1)}</span>`:''}</td><td>${i?`<input data-mt="${i}" inputmode="decimal" value="${m.t}">`:'<span class="muted">départ</span>'}</td><td><input class="len" data-ml="${i}" inputmode="decimal" value="${est?'':String(m.l).replace('.',',')}" placeholder="${ph}"></td><td><button class="b warn sm" data-mx="${i}" type="button" aria-label="Supprimer le mur ${i+1}">✕</button></td></tr>`}).join('');
  if(g.calc&&!g.lastEst)h+=`<tr><td><b style="color:var(--acc)">${g.walls.length}</b></td><td colspan="3" style="color:var(--acc)">calculé (fermeture) : ${fmt(g.walls[g.walls.length-1].len)} m</td></tr>`;
