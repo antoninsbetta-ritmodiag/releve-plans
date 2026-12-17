@@ -81,7 +81,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v3.1</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v3.2</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -96,7 +96,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <ol class="help">
       <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises (diagonales depuis le coin A), et « Mettre à l'échelle » si un seul mur est mesuré. Touchez un mur (sur le croquis ou dans le tableau) pour le sélectionner : chaque mesure s'y range et l'appli passe au mur suivant.</li>
       <li>Le dernier mur peut être mesuré (contrôle de fermeture) ou laissé au calcul (trait orange).</li>
-      <li><b>Assemblage</b> : déplacez les pièces au doigt ; avec « Aimant », elles se collent toutes seules à la pièce voisine (épaisseur de cloison respectée). Les portes d'une pièce apparaissent aussi sur la pièce voisine. Pour un placement précis : « Accoler » : touchez le mur de la pièce à placer, puis le mur de la pièce voisine. L'épaisseur de cloison est respectée.</li>
+      <li><b>Assemblage</b> : déplacez les pièces au doigt ; avec « Aimant », elles se collent toutes seules à la pièce voisine (épaisseur de cloison respectée). Les portes d'une pièce apparaissent aussi sur la pièce voisine. Pour un placement précis : « Accoler » : touchez le mur de la pièce à placer, puis le mur de la pièce voisine. L'épaisseur de cloison est respectée, et vous pouvez choisir l'épaisseur de ce mur précis (ex. 20 cm pour un mur porteur) dans le panneau qui s'affiche.</li>
       <li><b>Export</b> : image PNG à importer dans le module Plan de Liciel (fond de carte ou « Importer une image copiée »), PDF, et tableau des surfaces à reporter dans le module Mesurage.</li>
       <li>Les données restent sur l'appareil. Pour passer du téléphone au PC : Export, puis « Exporter le dossier (.json) ».</li>
     </ol>
@@ -114,6 +114,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
       <label>Hauteur s/plafond (m)<input id="rHsp" class="len" inputmode="decimal"></label>
       <label>Surface à déduire (m²)<input id="rDed" inputmode="decimal" placeholder="ex. &lt; 1,80 m"></label>
     </div>
+    <p class="muted" id="rCree" style="margin:0 0 6px"></p>
     <div class="row"><button class="b sec sm" id="drawBtn" type="button">✎ Dessiner la pièce</button><button class="b sec sm" id="scaleBtn" type="button">Mettre à l'échelle…</button><label class="ck"><input type="checkbox" id="rTri">Triangulation</label><button class="b sec sm" id="impRooms" type="button">Récupérer des pièces…</button></div>
     <div id="drawBar" class="hint acc" hidden><b>Dessin :</b> touchez les coins de la pièce dans l'ordre, puis touchez le premier coin pour fermer. Les traits s'alignent tout seuls à l'horizontale et à la verticale.<div class="row"><button class="b sec sm" id="drawUndo" type="button">Annuler le point</button><button class="b sm" id="drawEnd" type="button">Terminer</button><button class="b warn sm" id="drawCancel" type="button">Abandonner</button></div></div>
     <svg id="sk" class="view"></svg>
@@ -122,7 +123,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
       <div class="muted" style="margin-bottom:6px"><span id="dirTxt">Direction du prochain mur :</span> <b id="turnLbl"></b></div>
       <div class="turns"><button class="b sec" data-t="-90" type="button">↰ Gauche</button><button class="b sec" data-t="90" type="button">Droite ↱</button><button class="b sec" data-t="x" type="button">Angle…</button></div>
       <div class="lenrow"><input id="len" class="len" inputmode="decimal" placeholder="Longueur (m)" autocomplete="off"><button class="b" id="add" type="button">Ajouter le mur</button></div>
-      <div class="row"><label class="ck"><input type="checkbox" id="auto" checked>Enregistrer le mur dès réception d'une mesure</label></div>
+      <div class="row"><label class="ck"><input type="checkbox" id="auto" checked>Saisie automatique : la valeur est enregistrée sans appuyer sur Entrée et l'appli passe au mur suivant</label></div>
       <div class="row"><button class="b sec sm" id="undo" type="button">Annuler le dernier mur</button><button class="b sec sm" id="rect" type="button">Pièce rectangulaire…</button><button class="b sec sm" id="addOuv" type="button">+ Porte / fenêtre</button><button class="b warn sm" id="delRoom" type="button">Supprimer la pièce</button></div>
     </div>
     <h3>Murs</h3>
@@ -137,7 +138,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 <section id="t-ass">
   <div id="assEmpty" class="hint acc">Ouvrez un dossier et relevez au moins une pièce.</div>
   <div id="assBody">
-    <div class="row"><label style="flex:1">Niveau<select id="aNiv"></select></label><label style="flex:1">Épaisseur des cloisons<select id="ep"><option value="5">5 cm</option><option value="7">7 cm</option><option value="10" selected>10 cm</option><option value="15">15 cm</option><option value="20">20 cm</option><option value="30">30 cm</option><option value="40">40 cm</option></select></label></div>
+    <div class="row"><label style="flex:1">Niveau<select id="aNiv"></select></label><label style="flex:1">Épaisseur des cloisons (par défaut)<select id="ep"><option value="5">5 cm</option><option value="7">7 cm</option><option value="10" selected>10 cm</option><option value="15">15 cm</option><option value="20">20 cm</option><option value="30">30 cm</option><option value="40">40 cm</option></select></label></div>
     <div id="aHint" class="hint">Touchez une pièce pour la sélectionner, faites-la glisser pour la déplacer. Pincez ou molette pour zoomer.</div>
     <div class="tools" id="aTools">
       <button class="b sm" id="aAcc" type="button">Accoler…</button>
@@ -151,7 +152,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <div class="card" id="accPanel" hidden>
       <div class="row"><b id="accTxt"></b></div>
       <div class="row"><span class="muted">Aligner sur :</span><span class="seg" id="accAl"><button data-al="debut" type="button">Coin A</button><button data-al="centre" type="button">Centre</button><button data-al="fin" type="button">Coin B</button></span></div>
-      <div class="row"><label style="max-width:200px">Décalage le long du mur (cm)<input id="accOff" inputmode="decimal" value="0"></label><button class="b" id="accOk" type="button">Terminer</button><button class="b sec" id="accCancel" type="button">Annuler</button></div>
+      <div class="row"><label style="max-width:200px">Épaisseur de ce mur (cm)<input id="accEp" inputmode="decimal" value="10"></label><label style="max-width:200px">Décalage le long du mur (cm)<input id="accOff" inputmode="decimal" value="0"></label><button class="b" id="accOk" type="button">Terminer</button><button class="b sec" id="accCancel" type="button">Annuler</button></div>
     </div>
     <svg id="ed" class="view"></svg>
     <div id="v3" class="card" hidden><div class="row" style="justify-content:space-between;margin-top:0"><b>Vue 3D</b><span class="muted" id="v3msg"></span><button class="b sec sm" id="v3x" type="button">Fermer la 3D</button></div><div id="v3c" style="height:min(64vh,620px);border-radius:10px;overflow:hidden;background:#eef1f4;touch-action:none"></div><p class="muted">Faites tourner avec un doigt ou la souris, zoomez en pinçant ou à la molette. Hauteur des murs : hauteur sous plafond de chaque pièce (2,50 m si vide).</p></div>
@@ -197,6 +198,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.dossiers
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN};
+const dh=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 const fmt=(n,d=2)=>isFinite(n)?n.toFixed(d).replace('.',','):'–';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D=()=>db.dossiers.find(d=>d.id===cur);
@@ -274,18 +276,21 @@ function render(){const d=D();$('#dosName').textContent=d?d.nom:'Aucun dossier o
 
 /* ---------- dossiers ---------- */
 function renderDos(){const L=[...db.dossiers].sort((a,b)=>(b.maj||0)-(a.maj||0));
- $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+surfRet(p),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b><div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m² · modifié le ${new Date(d.maj||Date.now()).toLocaleDateString('fr-FR')}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):'<p class="muted">Aucun dossier pour l\'instant.</p>';
+ $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+surfRet(p),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b><div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m²<br>${d.cree?'créé le '+dh(d.cree)+' · ':''}modifié le ${dh(d.maj||Date.now())}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b sec sm" data-ren="${d.id}" type="button">Renommer</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):'<p class="muted">Aucun dossier pour l\'instant.</p>';
  $$('[data-open]').forEach(b=>b.onclick=()=>{cur=b.dataset.open;roomId=D().pieces[0]?.id||null;sel=null;save();go('rel')});
+ $$('[data-ren]').forEach(b=>b.onclick=()=>renDos(db.dossiers.find(x=>x.id===b.dataset.ren)));
  $$('[data-del]').forEach(b=>b.onclick=async()=>{const d=db.dossiers.find(x=>x.id===b.dataset.del);const r=await ask('Supprimer le dossier ?',`<p>« ${esc(d.nom)} » et ses ${d.pieces.length} pièce(s) seront effacés de cet appareil.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;db.dossiers=db.dossiers.filter(x=>x!==d);if(cur===d.id)cur=null;save();render()});
 }
-$('#nCreate').onclick=()=>{const nom=$('#nNom').value.trim()||('Dossier du '+new Date().toLocaleDateString('fr-FR'));const d={id:uid(),nom,adr:$('#nAdr').value.trim(),pieces:[],maj:Date.now()};db.dossiers.push(d);cur=d.id;roomId=null;$('#nNom').value=$('#nAdr').value='';save();newRoom();go('rel')};
+async function renDos(d){if(!d)return;const r=await ask('Renommer le dossier',`<label>Nom ou n° de mission<input name="nom" value="${esc(d.nom)}"></label><label>Adresse<input name="adr" value="${esc(d.adr||'')}"></label>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);if(!r)return;const n=r.vals.nom.trim();if(n)d.nom=n;d.adr=r.vals.adr.trim();save();render();toast('Dossier renommé')}
+$('#dosName').onclick=()=>renDos(D());$('#dosName').title='Toucher pour renommer le dossier';
+$('#nCreate').onclick=()=>{const t=Date.now(),nom=$('#nNom').value.trim()||('Dossier du '+dh(t).replace(' à ',' ')),d={id:uid(),nom,adr:$('#nAdr').value.trim(),pieces:[],maj:t,cree:t};db.dossiers.push(d);cur=d.id;roomId=null;$('#nNom').value=$('#nAdr').value='';save();newRoom();go('rel')};
 $('#impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const d=j.dossier||j;if(!Array.isArray(d.pieces))throw 0;d.id=uid();d.nom=String(d.nom||'Dossier importé');d.pieces.forEach(p=>{p.murs=(p.murs||[]).map(m=>({...m,l:num(m.l)||0,t:num(m.t)||0}));p.ouv=p.ouv||[];p.r=num(p.r)||0});db.dossiers.push(d);cur=d.id;roomId=d.pieces[0]?.id||null;save();toast('Dossier importé');go('rel')}catch(err){toast('Fichier non reconnu')}e.target.value=''};
 
 /* ---------- relevé ---------- */
 let drawPts=null;
 const L8=i=>String.fromCharCode(65+i%26);
 const v2=x=>isFinite(num(x))?fmt(num(x)):'';
-function newRoom(){const d=D();if(!d)return;const last=d.pieces[d.pieces.length-1];const p={id:uid(),nom:'Pièce '+(d.pieces.length+1),niv:last?.niv||'RDC',hsp:'',ded:'',murs:[],ouv:[],diag:{},tri:false,a0:0,x:null,y:0,r:0,m:false};d.pieces.push(p);roomId=p.id;turn=90;drawPts=null;save();renderRel();setTimeout(()=>$('#rNom').select(),50)}
+function newRoom(){const d=D();if(!d)return;const last=d.pieces[d.pieces.length-1];const p={id:uid(),cree:Date.now(),nom:'Pièce '+(d.pieces.length+1),niv:last?.niv||'RDC',hsp:'',ded:'',murs:[],ouv:[],diag:{},tri:false,a0:0,x:null,y:0,r:0,m:false};d.pieces.push(p);roomId=p.id;turn=90;drawPts=null;save();renderRel();setTimeout(()=>$('#rNom').select(),50)}
 $('#newRoom').onclick=newRoom;
 $('#roomSel').onchange=e=>{roomId=e.target.value;drawPts=null;renderRel()};
 [['#rNom','nom'],['#rNiv','niv'],['#rHsp','hsp'],['#rDed','ded']].forEach(([s,k])=>$(s).addEventListener('input',e=>{const p=R();if(!p)return;p[k]=e.target.value;save();if(k!=='hsp')drawSk();if(k==='nom'||k==='niv')fillRoomSel();kpis()}));
@@ -293,7 +298,7 @@ $('#rTri').onchange=e=>{const p=R();if(!p)return;p.tri=e.target.checked;p.diag=p
 function fillRoomSel(){const d=D();$('#roomSel').innerHTML=d.pieces.map(p=>`<option value="${p.id}"${p.id===roomId?' selected':''}>${esc(p.niv)} · ${esc(p.nom)} (${fmt(surfRet(p))} m²)</option>`).join('')}
 function renderRel(){const d=D();$('#relEmpty').hidden=!!d;$('#relBody').hidden=!d;if(!d)return;
  if(!R())roomId=d.pieces[0]?.id||null;if(!R()){newRoom();return}
- const p=R();fillRoomSel();$('#rNom').value=p.nom;$('#rNiv').value=p.niv;$('#rHsp').value=p.hsp;$('#rDed').value=p.ded;$('#rTri').checked=!!p.tri;
+ const p=R();fillRoomSel();$('#rNom').value=p.nom;$('#rNiv').value=p.niv;$('#rHsp').value=p.hsp;$('#rDed').value=p.ded;$('#rTri').checked=!!p.tri;$('#rCree').textContent=p.cree?'Pièce créée le '+dh(p.cree):'';
  $('#drawBar').hidden=drawPts==null;
  drawSk();kpis();murTable();diagTable();ouvList();turnUI()}
 const nextEst=p=>p.murs.findIndex(m=>m.est);
@@ -312,6 +317,18 @@ function addWall(){const p=R();const l=num($('#len').value);if(!p||!(l>0)){toast
  $('#len').value='';save();renderRel()}
 $('#add').onclick=addWall;
 $('#len').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addWall()}});
+/* saisie automatique sans Entrée : Disto en mode clavier (DISTO transfer) ou saisie au clavier */
+const AUTO_MS=1500;let kT=null,kLast=0,kFast=0;
+const autoField=i=>i?.matches?.('#t-rel input.len')&&(i.id==='len'||i.dataset.ml!=null);
+function commitLen(i){clearTimeout(kT);kT=null;if(!document.body.contains(i)||!(num(i.value)>0))return;
+ if(i.id==='len'){addWall();$('#len').focus()}else{goNext=true;i.blur()}}
+document.addEventListener('input',e=>{const i=e.target;if(!autoField(i)||!e.isTrusted||!$('#auto').checked)return;
+ const now=performance.now();kFast=now-kLast<60?kFast+1:0;kLast=now;clearTimeout(kT);
+ if(!(num(i.value)>0)||/[.,]$/.test(i.value.trim()))return;
+ kT=setTimeout(()=>commitLen(i),kFast>=2?300:AUTO_MS)});
+document.addEventListener('keydown',e=>{const i=e.target;if(!autoField(i))return;
+ if(e.key==='Tab'&&!e.shiftKey&&num(i.value)>0){e.preventDefault();commitLen(i)}
+ else if(e.key==='Enter'){clearTimeout(kT);kT=null}},true);
 $('#undo').onclick=()=>{const p=R();if(!p?.murs.length)return;const drawn=p.murs.some(m=>m.l0!=null);
  if(drawn){let k=nextEst(p);k=k<0?p.murs.length-1:k-1;if(k<0)return;const m=p.murs[k];m.est=true;if(m.l0!=null)m.l=m.l0}
  else{p.murs.pop();p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length)}save();renderRel()};
@@ -379,8 +396,12 @@ function drawSk(){const p=R(),svg=$('#sk');if(!p)return;
  svg.innerHTML=s}
 /* portes et fenêtres */
 async function ouvDlg(op,title,btn){const p=R(),g=geom(p);
- const r=await ask(title,`<div class="grid"><label>Type<select name="type"><option value="porte"${op.type!=='fenetre'?' selected':''}>Porte</option><option value="fenetre"${op.type==='fenetre'?' selected':''}>Fenêtre</option></select></label><label>Mur<select name="w">${g.walls.map((w,i)=>`<option value="${i}"${i===op.w?' selected':''}>Mur ${i+1} (${fmt(w.len)} m)</option>`).join('')}</select></label><label>Distance depuis le début du mur (m)<input name="o" class="len" inputmode="decimal" value="${v2(op.o)}"></label><label>Largeur (m)<input name="l" class="len" inputmode="decimal" value="${v2(op.l)}"></label><label>Hauteur (m)<input name="h" class="len" inputmode="decimal" value="${v2(op.h)}"></label></div><p class="muted">Le début du mur est le coin d'où part son numéro dans le sens du relevé.</p>`,[{l:'Annuler',c:'sec'},{l:btn,v:1}]);
- if(!r)return null;return{type:r.vals.type,w:+r.vals.w,o:num(r.vals.o)||0,l:num(r.vals.l)||0.83,h:num(r.vals.h)>0?num(r.vals.h):null}}
+ const M=[],seen=new Set();D().pieces.forEach(q=>(q.ouv||[]).forEach(o=>{const k=o.type+'|'+num(o.l)+'|'+num(o.h);if(seen.has(k))return;seen.add(k);M.push({o,q})}));
+ M.sort((a,b)=>(a.o.type<b.o.type?1:a.o.type>b.o.type?-1:0)||num(a.o.l)-num(b.o.l));
+ const mod=M.length?`<label>Reprendre une menuiserie du dossier<select name="mod"><option value="">—</option>${M.map((m,i)=>`<option value="${i}">${m.o.type==='fenetre'?'Fenêtre':'Porte'} ${fmt(num(m.o.l))} × ${m.o.h?fmt(num(m.o.h)):'?'} m (${esc(m.q.nom)})</option>`).join('')}</select></label>`:'';
+ const pr=ask(title,`${mod}<div class="grid"><label>Type<select name="type"><option value="porte"${op.type!=='fenetre'?' selected':''}>Porte</option><option value="fenetre"${op.type==='fenetre'?' selected':''}>Fenêtre</option></select></label><label>Mur<select name="w">${g.walls.map((w,i)=>`<option value="${i}"${i===op.w?' selected':''}>Mur ${i+1} (${fmt(w.len)} m)</option>`).join('')}</select></label><label>Distance depuis le début du mur (m)<input name="o" class="len" inputmode="decimal" value="${v2(op.o)}"></label><label>Largeur (m)<input name="l" class="len" inputmode="decimal" value="${v2(op.l)}"></label><label>Hauteur (m)<input name="h" class="len" inputmode="decimal" value="${v2(op.h)}"></label></div><p class="muted">Le début du mur est le coin d'où part son numéro dans le sens du relevé.</p>`,[{l:'Annuler',c:'sec'},{l:btn,v:1}]);
+ const ms=$('#dlgB [name=mod]');if(ms)ms.onchange=()=>{const m=M[+ms.value];if(!m)return;const B=$('#dlgB');B.querySelector('[name=type]').value=m.o.type==='fenetre'?'fenetre':'porte';B.querySelector('[name=l]').value=v2(m.o.l);B.querySelector('[name=h]').value=v2(m.o.h);const o=B.querySelector('[name=o]');o.focus();o.select()};
+ const r=await pr;if(!r)return null;return{type:r.vals.type,w:+r.vals.w,o:num(r.vals.o)||0,l:num(r.vals.l)||0.83,h:num(r.vals.h)>0?num(r.vals.h):null}}
 const ouvS=o=>(num(o.l)||0)*(num(o.h)||0);
 function ouvList(){const p=R(),L=p.ouv||[];const tot=L.filter(o=>o.type==='fenetre').reduce((s,o)=>s+ouvS(o),0);
  $('#ouvList').innerHTML=L.length?L.map((o,i)=>`<div class="ouv"><span><b>${o.type==='fenetre'?'Fenêtre':'Porte'}</b> · mur ${o.w+1} · à ${fmt(num(o.o))} m · ${fmt(num(o.l))} × ${o.h?fmt(num(o.h)):'?'} m${o.h?' = '+fmt(ouvS(o))+' m²':''}</span><span class="row" style="margin:0"><button class="b sec sm" data-oe="${i}" type="button">Modifier</button><button class="b sec sm" data-od="${i}" type="button">Dupliquer</button><button class="b warn sm" data-ox="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`).join('')+(tot?`<p class="muted">Surface des fenêtres : <b>${fmt(tot)} m²</b></p>`:''):'<p class="muted">Aucune porte ni fenêtre.</p>';
@@ -426,7 +447,7 @@ function renderAss(){const d=D();const ok=d&&d.pieces.some(p=>geom(p).closed);$(
  let placed=false;levelRooms(aNiv).forEach(p=>{if(p.x==null){place(p);placed=true}});if(placed)save();
  if(!cam)fit();drawEd();selUI()}
 $('#aNiv').onchange=e=>{aNiv=e.target.value;if(v3)setTimeout(show3d,0);sel=null;cam=null;endAcc();renderAss()};
-$('#ep').onchange=e=>{D().ep=e.target.value;save();if(acc?.q)accoler()};
+$('#ep').onchange=e=>{D().ep=e.target.value;$('#accEp').value=e.target.value;save();if(acc?.q)accoler()};
 function fit(){const b=bounds(levelRooms(aNiv));const r=ed.getBoundingClientRect();const v=fitBox(b,ed,1,6);cam={x:v.x,y:v.y,w:v.w}}
 $('#aFit').onclick=()=>{fit();drawEd()};
 /* menuiseries reprises sur la pièce voisine (cloison commune) */
@@ -488,8 +509,8 @@ function selUI(){const p=selP();$('#aSel').textContent=p?`${p.nom} (${fmt(surfRe
 $$('[data-rot]').forEach(b=>b.onclick=()=>{const p=selP();if(!p)return;const g=wgeom(p),c=centroid(g.wp);p.r=(p.r||0)+ +b.dataset.rot;const g2=wgeom(p),c2=centroid(g2.wp);p.x+=c[0]-c2[0];p.y+=c[1]-c2[1];save();drawEd();selUI()});
 $('#aMir').onclick=()=>{const p=selP();if(!p)return;const c=centroid(wgeom(p).wp);p.m=!p.m;const c2=centroid(wgeom(p).wp);p.x+=c[0]-c2[0];p.y+=c[1]-c2[1];save();drawEd();selUI()};
 let accBak=null;
-$('#aAcc').onclick=()=>{const p=selP();if(!p)return;if(levelRooms(aNiv).length<2){toast('Il faut au moins deux pièces sur ce niveau');return}accBak={id:p.id,x:p.x,y:p.y,r:p.r};mode='a1';acc=null;$('#accOff').value='0';selUI()};
-function accoler(){const{p,wa,q,wb}=acc;const e=(num($('#ep').value)||0)/100,off=(num($('#accOff').value)||0)/100;
+$('#aAcc').onclick=()=>{const p=selP();if(!p)return;if(levelRooms(aNiv).length<2){toast('Il faut au moins deux pièces sur ce niveau');return}accBak={id:p.id,x:p.x,y:p.y,r:p.r};mode='a1';acc=null;$('#accOff').value='0';$('#accEp').value=$('#ep').value;selUI()};
+function accoler(){const{p,wa,q,wb}=acc;const ea=num($('#accEp').value),e=(isFinite(ea)&&ea>=0?ea:(num($('#ep').value)||0))/100,off=(num($('#accOff').value)||0)/100;
  const gq=wgeom(q),B=gq.ww[wb],nB=inward(gq,B);let gp=wgeom(p),A=gp.ww[wa];const nA=inward(gp,A);
  const d=Math.atan2(-nB[1],-nB[0])-Math.atan2(nA[1],nA[0]);p.r=(p.r||0)+d/RAD;p.r=((p.r%360)+540)%360-180;p.r=Math.round(p.r*1e4)/1e4;
  gp=wgeom(p);A=gp.ww[wa];const t=unit(sub(B.b,B.a));const pr=v=>dot(sub(v,B.a),t);
@@ -498,6 +519,7 @@ function accoler(){const{p,wa,q,wb}=acc;const e=(num($('#ep').value)||0)/100,off
  p.x+=nB[0]*dn+t[0]*dt;p.y+=nB[1]*dn+t[1]*dt;save();drawEd()}
 $$('#accAl button').forEach(b=>b.onclick=()=>{accAl=b.dataset.al;selUI();if(mode==='adj')accoler()});
 $('#accOff').addEventListener('input',()=>{if(mode==='adj')accoler()});
+$('#accEp').addEventListener('input',()=>{if(mode==='adj'&&isFinite(num($('#accEp').value)))accoler()});
 function endAcc(){mode='sel';acc=null}
 $('#accOk').onclick=()=>{accBak=null;endAcc();selUI();drawEd()};
 $('#accCancel').onclick=()=>{if(accBak){const p=D().pieces.find(x=>x.id===accBak.id);if(p){p.x=accBak.x;p.y=accBak.y;p.r=accBak.r;save()}}accBak=null;endAcc();selUI();drawEd()};
