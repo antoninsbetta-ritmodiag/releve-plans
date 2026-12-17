@@ -81,7 +81,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.1</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.2</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -108,7 +108,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 <section id="t-rel">
   <div id="relEmpty" class="hint acc">Ouvrez ou créez d'abord un dossier.</div>
   <div id="relBody">
-    <div class="row"><select id="roomSel" style="flex:1"></select><button class="b" id="newRoom" type="button">+ Pièce</button></div>
+    <div class="row"><select id="roomSel" style="flex:1"></select><button class="b" id="newRoom" type="button">+ Pièce</button><button class="b sec" id="manRooms" type="button">Gérer les pièces…</button></div>
     <div class="grid">
       <label>Nom de la pièce<input id="rNom" list="noms"></label>
       <label>Niveau<input id="rNiv" list="nivs"></label>
@@ -359,6 +359,12 @@ const L8=i=>String.fromCharCode(65+i%26);
 const v2=x=>isFinite(num(x))?fmt(num(x)):'';
 function newRoom(){const d=D();if(!d)return;const last=d.pieces[d.pieces.length-1];const p={id:uid(),cree:Date.now(),nom:'Pièce '+(d.pieces.length+1),niv:last?.niv||'RDC',hsp:'',ded:'',murs:[],ouv:[],diag:{},tri:false,a0:0,x:null,y:0,r:0,m:false};d.pieces.push(p);roomId=p.id;turn=90;drawPts=null;save();renderRel();setTimeout(()=>$('#rNom').select(),50)}
 $('#newRoom').onclick=newRoom;
+$('#manRooms').onclick=async()=>{const d=D();if(!d)return;
+ const r=await ask('Gérer les pièces du dossier',`<p class="muted">Renommez directement, changez le niveau, ou cochez « Supprimer ».</p><div style="display:grid;gap:8px">${d.pieces.map((p,i)=>`<div style="display:grid;grid-template-columns:1fr 90px auto;gap:6px;align-items:end"><label>Pièce${p.cree?` <small class="muted">créée le ${dh(p.cree)}</small>`:''}<input name="n${i}" value="${esc(p.nom)}" list="noms"></label><label>Niveau<input name="v${i}" value="${esc(p.niv)}" list="nivs"></label><label class="ck"><input type="checkbox" name="x${i}">Supprimer</label></div>`).join('')}</div>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);if(!r)return;
+ const del=d.pieces.filter((p,i)=>r.vals['x'+i]);
+ if(del.length){const c=await ask('Confirmer la suppression',`<p>${del.length} pièce(s) seront supprimées : ${del.map(p=>'« '+esc(r.vals['n'+d.pieces.indexOf(p)]||p.nom)+' »').join(', ')}.</p><p class="muted">Les autres modifications seront enregistrées.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!c)return}
+ d.pieces.forEach((p,i)=>{const n=(r.vals['n'+i]||'').trim(),v=(r.vals['v'+i]||'').trim();if(n)p.nom=n;if(v)p.niv=v});
+ d.pieces=d.pieces.filter(p=>!del.includes(p));if(!d.pieces.some(p=>p.id===roomId))roomId=d.pieces[0]?.id||null;save();renderRel();toast(del.length?del.length+' pièce(s) supprimée(s)':'Pièces mises à jour')};
 $('#roomSel').onchange=e=>{roomId=e.target.value;drawPts=null;renderRel()};
 [['#rNom','nom'],['#rNiv','niv'],['#rHsp','hsp'],['#rDed','ded']].forEach(([s,k])=>$(s).addEventListener('input',e=>{const p=R();if(!p)return;p[k]=e.target.value;save();if(k!=='hsp')drawSk();if(k==='nom'||k==='niv')fillRoomSel();kpis()}));
 $('#rTri').onchange=e=>{const p=R();if(!p)return;p.tri=e.target.checked;if(!Array.isArray(p.diags))p.diags=diagList(p);if(p.tri&&!p.diags.length&&p.murs.length>=4)p.diags.push({a:0,b:2,l:''});save();renderRel();if(p.tri)toast('Choisissez les coins de la diagonale, puis mesurez')};
@@ -489,7 +495,7 @@ $('#rFrac').onchange=e=>{const p=R();if(!p)return;p.frac=e.target.checked;save()
 $('#rDout').onchange=e=>{const p=R();if(!p)return;p.douteux=e.target.checked;save();kpis()};
 const vv=(x,on)=>on?`<b>${fmt(x)}</b>`:`<span style="color:#9ca3af">(${fmt(x)})</span>`;
 function surfCard(){const p=R(),el=$('#rSurf');if(!p||!geom(p).closed){el.innerHTML='<span class="muted">Les surfaces s\'affichent quand la pièce est fermée.</span>';return}const s=S(p),cl=sdpShare(p),pl=plafond(p);
- el.innerHTML=`<div class="muted" style="margin-bottom:4px">${esc(s.type)} · sol ${fmt(s.area)} m²${s.deds>0.0005?' · déductions '+fmt(s.deds)+' m²':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px"><div>Carrez<br>${vv(s.hab,s.inC)}${s.why?` <small style="color:#BE4D25">${s.why}</small>`:''}</div><div>Habitable (Boutin)<br>${vv(s.hab,s.inB)}</div><div>DPE<br>${vv(s.hab,s.inD)}</div><div>Surface de plancher<br>${vv(s.sdp+cl,s.inS)} <small class="muted">${cl>0.0005?'dont '+fmt(cl)+' m² de cloisons':'cloisons ajoutées après assemblage'}</small></div></div>${pl?`<div class="muted" style="margin-top:6px">Plafond : rampants <b>${fmt(pl.rampant)} m²</b> (surface en pente) · plafond plat <b>${fmt(pl.plat)} m²</b></div>`:''}`}
+ el.innerHTML=`<div class="muted" style="margin-bottom:4px">${esc(s.type)} · sol ${fmt(s.area)} m²${s.deds>0.0005?' · déductions '+fmt(s.deds)+' m²':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px"><div>Carrez<br>${vv(s.hab,s.inC)}${s.why?` <small style="color:#BE4D25">${s.why}</small>`:''}</div><div>Habitable (Boutin)<br>${vv(s.hab,s.inB)}</div><div>DPE<br>${vv(s.hab,s.inD)}</div><div>Surface de plancher<br>${vv(s.sdp+cl,s.inS)} <small class="muted">${cl>0.0005?'dont '+fmt(cl)+' m² de cloisons':'cloisons ajoutées après assemblage'}</small>${s.ramp+s.bas+s.ded>0.0005?`<br><small class="muted">hors ${fmt(s.ramp+s.bas+s.ded)} m² sous 1,80 m (C. urb. R.111-22, 3°)</small>`:''}</div></div>${pl?`<div class="muted" style="margin-top:6px">Plafond : rampants <b>${fmt(pl.rampant)} m²</b> (surface en pente) · plafond plat <b>${fmt(pl.plat)} m²</b></div>`:''}`}
 function zList(){const p=R(),g=geom(p),R0=p.ramp||{},Z=p.zones||[];let h='';
  Object.keys(R0).forEach(i=>{const r=R0[i],c=rampCalc(r);h+=`<div class="ouv"><span><b>Rampant</b> · mur ${+i+1} · ${r.r?`mur bas ${fmt(num(r.hm))} m, rampant ${fmt(num(r.r))} m, plafond ${fmt(num(r.H))} m → `:''}${c.err?`<span style="color:#BE4D25">${c.err}</span>`:!isFinite(c.d)?'pièce entière sous 1,80 m':`1,80 m à <b>${fmt(c.d)} m</b> du mur`}</span><span class="row" style="margin:0"><button class="b sec sm" data-re="${i}" type="button">Modifier</button><button class="b warn sm" data-rx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
  Z.forEach((z,i)=>{h+=`<div class="ouv"><span><b>${ZK[z.k]}</b> · ${fmt(num(z.L))} × ${fmt(num(z.l))} m = ${fmt(zS(z))} m² · mur ${z.w+1}</span><span class="row" style="margin:0"><button class="b sec sm" data-ze="${i}" type="button">Modifier</button><button class="b warn sm" data-zx="${i}" type="button" aria-label="Supprimer">✕</button></span></div>`});
