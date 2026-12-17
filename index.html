@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relevé de plans</title>
+<meta name="claude:search" content="Application de relevé de pièces au télémètre laser : on saisit chaque mur d'une pièce (longueur et changement de direction), la surface se calcule, puis on assemble les pièces en un seul croquis à l'échelle. Export en image PNG, PDF et tableau des surfaces. Outil de croquis type plan d'étage pour diagnostiqueur.">
+<meta name="theme-color" content="#3D7A5C">
+<style>
+:root{color-scheme:light;--g:#3D7A5C;--g2:#2c5a44;--gl:#e8f2ec;--acc:#BE4D25;--ink:#1F2937;--mut:#6b7280;--line:#E5E7EB;--bg:#F8FAFC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+header b{font-size:18px}
+#dosName{opacity:.85;flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btBtn{background:#fff;color:var(--g2);border:0;border-radius:22px;padding:8px 14px;font-weight:600;min-height:40px}
+#btBtn.on{background:#F2C84B;color:#282926}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1;border:0;background:none;padding:12px 4px;font-size:15px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;min-height:46px}
+nav button.on{color:var(--g);border-bottom-color:var(--g)}
+main{max-width:1100px;margin:0 auto;padding:12px}
+section{display:none}section.on{display:block}
+h2{font-size:20px;margin:6px 0 10px;color:var(--g2)}
+h3{font-size:16px;margin:16px 0 8px}
+button{font:inherit;cursor:pointer}
+.b{background:var(--g);color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:600}
+.b.sec{background:#fff;color:var(--g2);border:1px solid var(--g)}
+.b.warn{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.b.sm{padding:6px 10px;min-height:36px;font-size:14px}
+.b:disabled{opacity:.45}
+.b.on{background:var(--g2);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+label.ck{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+input,select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfd5dc;border-radius:8px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+label.ck input{width:22px;min-height:22px}
+input:focus,select:focus,button:focus-visible{outline:3px solid #F2C84B;outline-offset:1px}
+input.len.hot{background:#fff8dc}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+svg.view{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none}
+#sk{height:min(46vh,420px)}
+#ed{height:min(64vh,640px)}
+.kpi{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.kpi div{flex:1 1 100px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--g);border-radius:8px;padding:6px 10px}
+.kpi small{display:block;color:var(--mut);font-size:12px}
+.kpi strong{font-size:19px}
+.kpi .bad{border-left-color:var(--acc)}
+.turns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.turns button{min-height:50px;font-size:16px}
+.lenrow{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px}
+#len{font-size:22px;font-weight:700;min-height:54px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+th{background:var(--g);color:#fff;text-align:left;padding:8px;font-size:13px}
+td{padding:5px 8px;border-bottom:1px solid var(--line)}
+tr:nth-child(even) td{background:#F8FAFC}
+td input{min-height:38px;padding:6px 8px}
+.scroll{overflow-x:auto}
+.hint{background:var(--gl);border-left:4px solid var(--g);padding:8px 12px;border-radius:6px;font-size:14px;margin:8px 0}
+.hint.acc{background:#fbeee8;border-left-color:var(--acc)}
+.muted{color:var(--mut);font-size:13px}
+.dos{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dos.cur{border-color:var(--g);box-shadow:0 0 0 2px var(--gl)}
+#prev{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:auto;max-height:60vh}
+#prev svg{width:100%;height:auto;display:block}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#282926;color:#fff;padding:10px 16px;border-radius:22px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:14px;padding:16px;max-width:min(460px,94vw);width:100%;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h3{margin-top:0}
+.seg{display:inline-flex;border:1px solid var(--g);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--g2);padding:8px 12px;min-height:40px}
+.seg button.on{background:var(--g);color:#fff}
+ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
+@media(max-width:600px){main{padding:8px}nav button{font-size:14px}}
+@media print{body *{visibility:hidden}}
+</style>
+</head>
+<body>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
+<main>
+
+<section id="t-dos" class="on">
+  <h2>Dossiers</h2>
+  <div class="card">
+    <div class="grid"><label>Nom ou n° de mission<input id="nNom" placeholder="ex. 2026-1234 Dupont"></label><label>Adresse<input id="nAdr" placeholder="facultatif"></label></div>
+    <div class="row"><button class="b" id="nCreate" type="button">Créer le dossier</button><label class="b sec" style="flex-direction:row;color:var(--g2);font-size:15px">Importer un dossier (.json)<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
+  </div>
+  <div id="dosList"></div>
+  <details class="card"><summary><b>Comment ça marche</b></summary>
+    <ol class="help">
+      <li><b>Relevé</b> : pour chaque pièce, partez d'un angle et faites le tour. Avant chaque mur, indiquez si vous tournez à droite ou à gauche, puis mesurez au Disto : le mur s'ajoute tout seul.</li>
+      <li>Le dernier mur peut être mesuré (contrôle de fermeture) ou laissé au calcul (trait orange).</li>
+      <li><b>Assemblage</b> : déplacez les pièces au doigt, faites-les pivoter, puis « Accoler » : touchez le mur de la pièce à placer, puis le mur de la pièce voisine. L'épaisseur de cloison est respectée.</li>
+      <li><b>Export</b> : image PNG à importer dans le module Plan de Liciel (fond de carte ou « Importer une image copiée »), PDF, et tableau des surfaces à reporter dans le module Mesurage.</li>
+      <li>Les données restent sur l'appareil. Pour passer du téléphone au PC : Export, puis « Exporter le dossier (.json) ».</li>
+    </ol>
+    <p class="muted">Disto Bluetooth : Chrome sur Android, Chrome ou Edge sur PC Windows. Sur iPhone, utiliser le navigateur Bluefy, ou le mode clavier du Disto (la mesure s'écrit dans le champ actif).</p>
+  </details>
+</section>
+
+<section id="t-rel">
+  <div id="relEmpty" class="hint acc">Ouvrez ou créez d'abord un dossier.</div>
+  <div id="relBody">
+    <div class="row"><select id="roomSel" style="flex:1"></select><button class="b" id="newRoom" type="button">+ Pièce</button></div>
+    <div class="grid">
+      <label>Nom de la pièce<input id="rNom" list="noms"></label>
+      <label>Niveau<input id="rNiv" list="nivs"></label>
+      <label>Hauteur s/plafond (m)<input id="rHsp" class="len" inputmode="decimal"></label>
+      <label>Surface à déduire (m²)<input id="rDed" inputmode="decimal" placeholder="ex. &lt; 1,80 m"></label>
+    </div>
+    <svg id="sk" class="view"></svg>
+    <div class="kpi"><div><small>Surface</small><strong id="kS">–</strong></div><div><small>Périmètre</small><strong id="kP">–</strong></div><div id="kFbox"><small>Fermeture</small><strong id="kF">–</strong></div></div>
+    <div class="card">
+      <div class="muted" style="margin-bottom:6px">Direction du prochain mur : <b id="turnLbl"></b></div>
+      <div class="turns"><button class="b sec" data-t="-90" type="button">↰ Gauche</button><button class="b sec" data-t="90" type="button">Droite ↱</button><button class="b sec" data-t="x" type="button">Angle…</button></div>
+      <div class="lenrow"><input id="len" class="len" inputmode="decimal" placeholder="Longueur (m)" autocomplete="off"><button class="b" id="add" type="button">Ajouter le mur</button></div>
+      <div class="row"><label class="ck"><input type="checkbox" id="auto" checked>Ajouter le mur dès réception d'une mesure</label></div>
+      <div class="row"><button class="b sec sm" id="undo" type="button">Annuler le dernier mur</button><button class="b sec sm" id="rect" type="button">Pièce rectangulaire…</button><button class="b sec sm" id="addOuv" type="button">+ Porte / fenêtre</button><button class="b warn sm" id="delRoom" type="button">Supprimer la pièce</button></div>
+    </div>
+    <h3>Murs</h3>
+    <div class="scroll"><table><thead><tr><th>Mur</th><th>Rotation (°)</th><th>Longueur (m)</th><th></th></tr></thead><tbody id="murs"></tbody></table></div>
+    <div id="ouvList"></div>
+    <p class="muted">Rotation : +90 = à droite, −90 = à gauche, 0 = tout droit (ex. 45 pour un pan coupé).</p>
+  </div>
+</section>
+
+<section id="t-ass">
+  <div id="assEmpty" class="hint acc">Ouvrez un dossier et relevez au moins une pièce.</div>
+  <div id="assBody">
+    <div class="row"><label style="flex:1">Niveau<select id="aNiv"></select></label><label style="flex:1">Épaisseur des cloisons<select id="ep"><option value="5">5 cm</option><option value="7">7 cm</option><option value="10" selected>10 cm</option><option value="15">15 cm</option><option value="20">20 cm</option><option value="30">30 cm</option><option value="40">40 cm</option></select></label></div>
+    <div id="aHint" class="hint">Touchez une pièce pour la sélectionner, faites-la glisser pour la déplacer. Pincez ou molette pour zoomer.</div>
+    <div class="tools" id="aTools">
+      <button class="b sm" id="aAcc" type="button">Accoler…</button>
+      <button class="b sec sm" data-rot="-90" type="button">⟲ 90°</button><button class="b sec sm" data-rot="90" type="button">⟳ 90°</button>
+      <button class="b sec sm" data-rot="-1" type="button">−1°</button><button class="b sec sm" data-rot="1" type="button">+1°</button>
+      <button class="b sec sm" id="aMir" type="button">Miroir</button>
+      <button class="b sec sm" id="aFit" type="button">Recentrer</button>
+    </div>
+    <div class="card" id="accPanel" hidden>
+      <div class="row"><b id="accTxt"></b></div>
+      <div class="row"><span class="muted">Aligner sur :</span><span class="seg" id="accAl"><button data-al="debut" type="button">Coin A</button><button data-al="centre" type="button">Centre</button><button data-al="fin" type="button">Coin B</button></span></div>
+      <div class="row"><label style="max-width:200px">Décalage le long du mur (cm)<input id="accOff" inputmode="decimal" value="0"></label><button class="b" id="accOk" type="button">Terminer</button><button class="b sec" id="accCancel" type="button">Annuler</button></div>
+    </div>
+    <svg id="ed" class="view"></svg>
+    <p class="muted">Sélection : <b id="aSel">aucune</b></p>
+  </div>
+</section>
+
+<section id="t-exp">
+  <div id="expEmpty" class="hint acc">Ouvrez d'abord un dossier.</div>
+  <div id="expBody">
+    <h2>Croquis à importer dans Liciel</h2>
+    <div class="grid">
+      <label>Niveau<select id="xNiv"></select></label>
+      <label>Titre<input id="xTit"></label>
+      <label>Résolution<select id="xRes"><option value="60">Légère</option><option value="100" selected>Standard</option><option value="160">Haute</option></select></label>
+    </div>
+    <div class="row"><label class="ck"><input type="checkbox" id="xCot" checked>Cotes</label><label class="ck"><input type="checkbox" id="xNom" checked>Noms</label><label class="ck"><input type="checkbox" id="xSur" checked>Surfaces</label><label class="ck"><input type="checkbox" id="xOuv" checked>Portes et fenêtres</label></div>
+    <div id="prev"></div>
+    <div class="row"><button class="b" id="xPng" type="button">Télécharger le PNG</button><button class="b sec" id="xCopy" type="button">Copier l'image (pour Liciel)</button><button class="b sec" id="xPdf" type="button">Imprimer / PDF</button><button class="b sec" id="xSvg" type="button">SVG</button></div>
+    <p class="muted">Dans Liciel, module Plan, sous-onglet Fond : « Ajouter un fond de carte » avec le PNG, ou « Importer une image copiée dans le presse-papier de Windows » après « Copier l'image ».</p>
+    <h2>Surfaces pour le module Mesurage</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Niveau</th><th>Pièce</th><th>Surface (m²)</th><th>Déduction (m²)</th><th>Retenue (m²)</th><th>HSP (m)</th></tr></thead><tbody id="xTab"></tbody></table></div>
+    <div class="row"><button class="b sec" id="xTsv" type="button">Copier le tableau</button><button class="b sec" id="xCsv" type="button">Télécharger en CSV</button></div>
+    <h2>Sauvegarde</h2>
+    <div class="row"><button class="b sec" id="xJson" type="button">Exporter le dossier (.json)</button></div>
+    <p class="muted">Pour transférer un relevé du téléphone vers le PC : exportez le .json, envoyez-le (mail, Drive), puis « Importer un dossier » dans l'onglet Dossiers.</p>
+  </div>
+</section>
+</main>
+<datalist id="noms"><option>Entrée</option><option>Séjour</option><option>Salon</option><option>Cuisine</option><option>Chambre 1</option><option>Chambre 2</option><option>Chambre 3</option><option>Salle de bains</option><option>Salle d'eau</option><option>WC</option><option>Dégagement</option><option>Placard</option><option>Cellier</option><option>Buanderie</option><option>Bureau</option><option>Garage</option></datalist>
+<datalist id="nivs"><option>Sous-sol</option><option>RDC</option><option>R+1</option><option>R+2</option><option>Combles</option></datalist>
+<dialog id="dlg"><form method="dialog" id="dlgF"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row" id="dlgA" style="justify-content:flex-end"></div></form></dialog>
+<div id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SVC='3ab10100-f831-4395-b29d-570977d5bf94', CH='3ab10101-f831-4395-b29d-570977d5bf94';
+const KEY='releve-plans.v1';
+const RAD=Math.PI/180;
+let db={dossiers:[]}, cur=null, roomId=null, sel=null, tab='dos', turn=90, lastLen=null, bt=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.dossiers))db=s;cur=s?.cur||null}catch(e){}
+
+const uid=()=>Math.random().toString(36).slice(2,10);
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN};
+const fmt=(n,d=2)=>isFinite(n)?n.toFixed(d).replace('.',','):'–';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=()=>db.dossiers.find(d=>d.id===cur);
+const R=()=>D()?.pieces.find(p=>p.id===roomId);
+function save(){const d=D();if(d)d.maj=Date.now();db.cur=cur;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Sauvegarde sur l\'appareil impossible')}}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- dialogue ---------- */
+function ask(title,body,btns){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgB').innerHTML=body;
+ $('#dlgA').innerHTML=btns.map((b,i)=>`<button class="b ${b.c||''}" value="${i}" type="button">${esc(b.l)}</button>`).join('');
+ $$('#dlgA button').forEach(b=>b.onclick=()=>{const v=btns[+b.value].v;const vals={};$$('#dlgB [name]').forEach(i=>vals[i.name]=i.value);d.close();res(v==null?null:{v,vals})});
+ d.onclose=()=>res(null);d.showModal();const f=$('#dlgB input');if(f){f.focus();f.select?.()}})}
+
+/* ---------- géométrie ---------- */
+const sArea=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const unit=v=>{const l=Math.hypot(v[0],v[1])||1;return[v[0]/l,v[1]/l]};
+function geom(p){
+ let x=0,y=0,a=0;const pts=[[0,0]];
+ p.murs.forEach((m,i)=>{if(i>0)a+=m.t*RAD;x+=m.l*Math.cos(a);y+=m.l*Math.sin(a);pts.push([x,y])});
+ const n=pts.length-1, gap=Math.hypot(x,y);let poly,calc=false;
+ if(n<2)poly=pts.slice();else if(gap<0.05)poly=pts.slice(0,n);else{poly=pts.slice();calc=true}
+ const closed=poly.length>=3;
+ const walls=[];const nw=closed?poly.length:poly.length-1;
+ for(let i=0;i<nw;i++){const A=poly[i],B=poly[(i+1)%poly.length];walls.push({a:A,b:B,len:Math.hypot(B[0]-A[0],B[1]-A[1]),calc:calc&&i===poly.length-1})}
+ const area=closed?Math.abs(sArea(poly)):0, perim=walls.reduce((s,w)=>s+w.len,0);
+ return{pts,poly,walls,area,perim,gap,calc,closed,n,head:a};
+}
+function tf(p,q){const x=q[0]*(p.m?-1:1),y=q[1],c=Math.cos(p.r*RAD),s=Math.sin(p.r*RAD);return[x*c-y*s+p.x,x*s+y*c+p.y]}
+function wgeom(p){const g=geom(p);g.wp=g.poly.map(q=>tf(p,q));g.ww=g.walls.map((w,i)=>({a:tf(p,w.a),b:tf(p,w.b),len:w.len,calc:w.calc,i}));g.sg=Math.sign(sArea(g.wp))||1;return g}
+const inward=(g,w)=>{const u=unit(sub(w.b,w.a));return[-u[1]*g.sg,u[0]*g.sg]};
+function centroid(P){const A=sArea(P);if(Math.abs(A)<1e-6){return P.reduce((s,q)=>[s[0]+q[0]/P.length,s[1]+q[1]/P.length],[0,0])}let cx=0,cy=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],f=p[0]*q[1]-q[0]*p[1];cx+=(p[0]+q[0])*f;cy+=(p[1]+q[1])*f}return[cx/(6*A),cy/(6*A)]}
+function bounds(rooms){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;rooms.forEach(p=>wgeom(p).wp.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}));if(x0>x1)return{x0:0,y0:0,x1:4,y1:3};return{x0,y0,x1,y1}}
+function ptSeg(p,a,b){const v=sub(b,a),w=sub(p,a),L=dot(v,v)||1;const t=Math.max(0,Math.min(1,dot(w,v)/L));return Math.hypot(p[0]-a[0]-t*v[0],p[1]-a[1]-t*v[1])}
+function inPoly(p,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+const surfRet=p=>Math.max(0,geom(p).area-(num(p.ded)||0));
+
+/* ---------- dessin SVG (unités : mètres) ---------- */
+function roomSVG(p,o={}){
+ const g=wgeom(p);if(!g.wp.length)return'';const k=o.k||1;let s='';
+ if(g.closed)s+=`<polygon points="${g.wp.map(q=>q.map(v=>v.toFixed(3)).join(',')).join(' ')}" fill="${o.sel?'#cfe6d8':'#eef5f1'}"/>`;
+ g.ww.forEach(w=>{const hl=o.hl===w.i;s+=`<line x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" stroke="${hl?'#F2C84B':w.calc?'#BE4D25':'#1F2937'}" stroke-width="${(hl?0.12:0.06)*k}" stroke-linecap="square"${w.calc?` stroke-dasharray="${0.15*k} ${0.1*k}"`:''}/>`});
+ if(o.ouv!==false)(p.ouv||[]).forEach(op=>{const w=g.ww[op.w];if(!w)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),o1=num(op.o)||0,l=num(op.l)||0.8;
+  const P1=[w.a[0]+u[0]*o1,w.a[1]+u[1]*o1],P2=[P1[0]+u[0]*l,P1[1]+u[1]*l];
+  s+=`<line x1="${P1[0]}" y1="${P1[1]}" x2="${P2[0]}" y2="${P2[1]}" stroke="#fff" stroke-width="${0.09*k}"/>`;
+  if(op.type==='fenetre'){[-0.03,0.03].forEach(d=>s+=`<line x1="${P1[0]+ni[0]*d}" y1="${P1[1]+ni[1]*d}" x2="${P2[0]+ni[0]*d}" y2="${P2[1]+ni[1]*d}" stroke="#2563eb" stroke-width="${0.02*k}"/>`)}
+  else{const L=[P1[0]+ni[0]*l,P1[1]+ni[1]*l],sw=(ni[0]*u[1]-ni[1]*u[0])>0?1:0;s+=`<path d="M${P1[0]} ${P1[1]}L${L[0]} ${L[1]}A${l} ${l} 0 0 ${sw} ${P2[0]} ${P2[1]}" fill="none" stroke="#6b7280" stroke-width="${0.02*k}"/>`}});
+ if(o.cotes!==false)g.ww.forEach(w=>{if(w.len<0.05)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),m=[(w.a[0]+w.b[0])/2-ni[0]*0.24*k,(w.a[1]+w.b[1])/2-ni[1]*0.24*k];let an=Math.atan2(u[1],u[0])/RAD;if(an>90)an-=180;if(an<=-90)an+=180;
+  s+=`<text x="${m[0]}" y="${m[1]}" font-size="${0.2*k}" text-anchor="middle" dominant-baseline="middle" fill="${w.calc?'#BE4D25':'#1F2937'}" transform="rotate(${an.toFixed(2)} ${m[0]} ${m[1]})">${fmt(w.len)}${w.calc?'*':''}</text>`});
+ if(o.nums)g.ww.forEach(w=>{const ni=inward(g,w),m=[(w.a[0]+w.b[0])/2+ni[0]*0.3*k,(w.a[1]+w.b[1])/2+ni[1]*0.3*k];s+=`<circle cx="${m[0]}" cy="${m[1]}" r="${0.16*k}" fill="${w.calc?'#BE4D25':'#3D7A5C'}"/><text x="${m[0]}" y="${m[1]}" font-size="${0.18*k}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700">${w.i+1}</text>`});
+ if(g.closed&&(o.noms!==false||o.surf!==false)){const c=centroid(g.wp);let t='';
+  if(o.noms!==false)t+=`<text x="${c[0]}" y="${c[1]-(o.surf!==false?0.14*k:0)}" font-size="${0.26*k}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#2c5a44">${esc(p.nom)}</text>`;
+  if(o.surf!==false)t+=`<text x="${c[0]}" y="${c[1]+(o.noms!==false?0.2*k:0)}" font-size="${0.2*k}" text-anchor="middle" dominant-baseline="middle" fill="#1F2937">${fmt(surfRet(p))} m²</text>`;s+=t}
+ return s;
+}
+
+/* ---------- onglets ---------- */
+function go(t){tab=t;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));render()}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function render(){const d=D();$('#dosName').textContent=d?d.nom:'Aucun dossier ouvert';
+ if(tab==='dos')renderDos();if(tab==='rel')renderRel();if(tab==='ass')renderAss();if(tab==='exp')renderExp()}
+
+/* ---------- dossiers ---------- */
+function renderDos(){const L=[...db.dossiers].sort((a,b)=>(b.maj||0)-(a.maj||0));
+ $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+surfRet(p),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b><div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m² · modifié le ${new Date(d.maj||Date.now()).toLocaleDateString('fr-FR')}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):'<p class="muted">Aucun dossier pour l\'instant.</p>';
+ $$('[data-open]').forEach(b=>b.onclick=()=>{cur=b.dataset.open;roomId=D().pieces[0]?.id||null;sel=null;save();go('rel')});
+ $$('[data-del]').forEach(b=>b.onclick=async()=>{const d=db.dossiers.find(x=>x.id===b.dataset.del);const r=await ask('Supprimer le dossier ?',`<p>« ${esc(d.nom)} » et ses ${d.pieces.length} pièce(s) seront effacés de cet appareil.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;db.dossiers=db.dossiers.filter(x=>x!==d);if(cur===d.id)cur=null;save();render()});
+}
+$('#nCreate').onclick=()=>{const nom=$('#nNom').value.trim()||('Dossier du '+new Date().toLocaleDateString('fr-FR'));const d={id:uid(),nom,adr:$('#nAdr').value.trim(),pieces:[],maj:Date.now()};db.dossiers.push(d);cur=d.id;roomId=null;$('#nNom').value=$('#nAdr').value='';save();newRoom();go('rel')};
+$('#impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const d=j.dossier||j;if(!Array.isArray(d.pieces))throw 0;d.id=uid();d.nom=String(d.nom||'Dossier importé');d.pieces.forEach(p=>{p.murs=(p.murs||[]).map(m=>({l:num(m.l)||0,t:num(m.t)||0}));p.ouv=p.ouv||[];p.r=num(p.r)||0});db.dossiers.push(d);cur=d.id;roomId=d.pieces[0]?.id||null;save();toast('Dossier importé');go('rel')}catch(err){toast('Fichier non reconnu')}e.target.value=''};
+
+/* ---------- relevé ---------- */
+function newRoom(){const d=D();if(!d)return;const last=d.pieces[d.pieces.length-1];const p={id:uid(),nom:'Pièce '+(d.pieces.length+1),niv:last?.niv||'RDC',hsp:'',ded:'',murs:[],ouv:[],x:null,y:0,r:0,m:false};d.pieces.push(p);roomId=p.id;turn=90;save();renderRel();setTimeout(()=>$('#rNom').select(),50)}
+$('#newRoom').onclick=newRoom;
+$('#roomSel').onchange=e=>{roomId=e.target.value;renderRel()};
+[['#rNom','nom'],['#rNiv','niv'],['#rHsp','hsp'],['#rDed','ded']].forEach(([s,k])=>$(s).addEventListener('input',e=>{const p=R();if(!p)return;p[k]=e.target.value;save();if(k!=='hsp')drawSk();if(k==='nom'||k==='niv')fillRoomSel();kpis()}));
+function fillRoomSel(){const d=D();$('#roomSel').innerHTML=d.pieces.map(p=>`<option value="${p.id}"${p.id===roomId?' selected':''}>${esc(p.niv)} · ${esc(p.nom)} (${fmt(surfRet(p))} m²)</option>`).join('')}
+function renderRel(){const d=D();$('#relEmpty').hidden=!!d;$('#relBody').hidden=!d;if(!d)return;
+ if(!R())roomId=d.pieces[0]?.id||null;if(!R()){newRoom();return}
+ const p=R();fillRoomSel();$('#rNom').value=p.nom;$('#rNiv').value=p.niv;$('#rHsp').value=p.hsp;$('#rDed').value=p.ded;
+ drawSk();kpis();murTable();ouvList();turnUI()}
+function turnUI(){$('#turnLbl').textContent=!R()?.murs.length?'départ (premier mur)':turn===90?'à droite (90°)':turn===-90?'à gauche (90°)':(turn>0?'droite ':'gauche ')+Math.abs(turn)+'°';
+ $$('.turns button').forEach(b=>b.classList.toggle('on',b.dataset.t==String(turn)||(b.dataset.t==='x'&&Math.abs(turn)!==90)))}
+$$('.turns button').forEach(b=>b.onclick=async()=>{if(b.dataset.t==='x'){const r=await ask('Angle du prochain mur',`<label>Rotation en degrés (+ = droite, − = gauche)<input name="a" inputmode="decimal" value="45"></label>`,[{l:'Annuler',c:'sec'},{l:'Valider',v:1}]);if(!r)return;const a=num(r.vals.a);if(!isFinite(a))return;turn=a}else turn=+b.dataset.t;turnUI();drawSk();$('#len').focus()});
+function addWall(){const p=R();const l=num($('#len').value);if(!p||!(l>0)){toast('Saisissez une longueur');return}p.murs.push({l:Math.round(l*1000)/1000,t:p.murs.length?turn:0});$('#len').value='';save();renderRel();toast('Mur '+p.murs.length+' : '+fmt(l,3)+' m')}
+$('#add').onclick=addWall;
+$('#len').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addWall()}});
+$('#undo').onclick=()=>{const p=R();if(!p?.murs.length)return;p.murs.pop();p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length);save();renderRel()};
+$('#rect').onclick=async()=>{const p=R();const r=await ask('Pièce rectangulaire',`<div class="grid"><label>Longueur (m)<input name="L" class="len" inputmode="decimal"></label><label>Largeur (m)<input name="W" class="len" inputmode="decimal"></label></div>${p.murs.length?'<p class="hint acc">Les murs déjà saisis seront remplacés.</p>':''}`,[{l:'Annuler',c:'sec'},{l:'Créer',v:1}]);if(!r)return;const L=num(r.vals.L),W=num(r.vals.W);if(!(L>0&&W>0)){toast('Dimensions invalides');return}p.murs=[{l:L,t:0},{l:W,t:90},{l:L,t:90},{l:W,t:90}];p.ouv=[];save();renderRel()};
+$('#delRoom').onclick=async()=>{const p=R();const r=await ask('Supprimer la pièce ?',`<p>« ${esc(p.nom)} » sera supprimée du dossier.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;const d=D();d.pieces=d.pieces.filter(x=>x!==p);roomId=d.pieces[0]?.id||null;save();renderRel()};
+function kpis(){const p=R();if(!p)return;const g=geom(p);$('#kS').textContent=g.closed?fmt(surfRet(p))+' m²':'–';$('#kP').textContent=g.closed?fmt(g.perim)+' m':'–';
+ let f='–',bad=false;if(g.n>=3){if(!g.calc)f='écart '+Math.round(g.gap*100)+' cm';else{f='dernier mur calculé : '+fmt(g.walls[g.walls.length-1].len)+' m';bad=true}}
+ $('#kF').textContent=f;$('#kFbox').classList.toggle('bad',bad)}
+function murTable(){const p=R(),g=geom(p);let h=p.murs.map((m,i)=>`<tr><td><b>${i+1}</b></td><td>${i?`<input data-mt="${i}" inputmode="decimal" value="${m.t}">`:'<span class="muted">départ</span>'}</td><td><input class="len" data-ml="${i}" inputmode="decimal" value="${String(m.l).replace('.',',')}"></td><td><button class="b warn sm" data-mx="${i}" type="button" aria-label="Supprimer le mur ${i+1}">✕</button></td></tr>`).join('');
+ if(g.calc)h+=`<tr><td><b style="color:var(--acc)">${g.walls.length}</b></td><td colspan="3" style="color:var(--acc)">calculé (fermeture) : ${fmt(g.walls[g.walls.length-1].len)} m</td></tr>`;
+ $('#murs').innerHTML=h||'<tr><td colspan="4" class="muted">Aucun mur. Mesurez le premier mur au Disto ou saisissez sa longueur.</td></tr>';
+ $$('[data-ml]').forEach(i=>i.onchange=()=>{const v=num(i.value);if(v>0){p.murs[+i.dataset.ml].l=v;save();renderRel()}});
+ $$('[data-mt]').forEach(i=>i.onchange=()=>{const v=num(i.value);if(isFinite(v)){p.murs[+i.dataset.mt].t=v;save();renderRel()}});
+ $$('[data-mx]').forEach(b=>b.onclick=()=>{p.murs.splice(+b.dataset.mx,1);if(p.murs[0])p.murs[0].t=0;p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length);save();renderRel()})}
+function ouvList(){const p=R();$('#ouvList').innerHTML=(p.ouv||[]).map((o,i)=>`<div class="row"><span>${o.type==='fenetre'?'Fenêtre':'Porte'} · mur ${o.w+1} · à ${fmt(num(o.o))} m · largeur ${fmt(num(o.l))} m</span><button class="b warn sm" data-ox="${i}" type="button">✕</button></div>`).join('');
+ $$('[data-ox]').forEach(b=>b.onclick=()=>{p.ouv.splice(+b.dataset.ox,1);save();renderRel()})}
+$('#addOuv').onclick=async()=>{const p=R(),g=geom(p);if(!g.walls.length){toast('Relevez d\'abord les murs');return}
+ const r=await ask('Porte ou fenêtre',`<div class="grid"><label>Type<select name="type"><option value="porte">Porte</option><option value="fenetre">Fenêtre</option></select></label><label>Mur<select name="w">${g.walls.map((w,i)=>`<option value="${i}">Mur ${i+1} (${fmt(w.len)} m)</option>`).join('')}</select></label><label>Distance depuis le début du mur (m)<input name="o" class="len" inputmode="decimal"></label><label>Largeur (m)<input name="l" class="len" inputmode="decimal" value="0,83"></label></div><p class="muted">Le début du mur est le coin d'où part son numéro dans le sens du relevé.</p>`,[{l:'Annuler',c:'sec'},{l:'Ajouter',v:1}]);
+ if(!r)return;p.ouv.push({type:r.vals.type,w:+r.vals.w,o:num(r.vals.o)||0,l:num(r.vals.l)||0.83});save();renderRel()};
+function fitBox(b,svg,m=0.8,minW=4){const W=svg.clientWidth||600,H=svg.clientHeight||400;let w=Math.max(b.x1-b.x0+2*m,minW),h=Math.max(b.y1-b.y0+2*m,minW*H/W);if(w/h<W/H)w=h*W/H;else h=w*H/W;return{x:(b.x0+b.x1)/2-w/2,y:(b.y0+b.y1)/2-h/2,w,h}}
+function drawSk(){const p=R(),svg=$('#sk');if(!p)return;const q={...p,x:0,y:0,r:0,m:false};const g=geom(q);
+ const pts=g.pts;let b={x0:0,y0:0,x1:0,y1:0};pts.forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
+ const end=pts[pts.length-1],h=g.n?g.head+turn*RAD:0,nx=[end[0]+Math.cos(h)*0.9,end[1]+Math.sin(h)*0.9];[nx].forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
+ const v=fitBox(b,svg,1.2,4);svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);const k=Math.max(1,v.w/9);
+ let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#BE4D25"/></marker></defs>`;
+ if(g.closed)s+=roomSVG(q,{nums:true,k});else{g.pts.forEach((a,i)=>{if(i){const c=g.pts[i-1];s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${a[0]}" y2="${a[1]}" stroke="#1F2937" stroke-width="${0.06*k}"/>`;const m=[(a[0]+c[0])/2,(a[1]+c[1])/2];s+=`<text x="${m[0]}" y="${m[1]-0.18*k}" font-size="${0.2*k}" text-anchor="middle">${fmt(p.murs[i-1].l)}</text>`}})}
+ s+=`<circle cx="0" cy="0" r="${0.09*k}" fill="#3D7A5C"/>`;
+ if(!g.closed||g.calc)s+=`<line x1="${end[0]}" y1="${end[1]}" x2="${nx[0]}" y2="${nx[1]}" stroke="#BE4D25" stroke-width="${0.04*k}" stroke-dasharray="${0.08*k} ${0.06*k}" marker-end="url(#ar)"/>`;
+ svg.innerHTML=s}
+
+/* ---------- Bluetooth Disto ---------- */
+let lastFocus=null;document.addEventListener('focusin',e=>{if(e.target.matches('input.len')){lastFocus=e.target;$$('input.len.hot').forEach(i=>i.classList.remove('hot'));e.target.classList.add('hot')}});
+function onMeasure(m){m=Math.round(m*1000)/1000;navigator.vibrate?.(40);
+ const dlgOpen=$('#dlg').open;let t=lastFocus&&document.body.contains(lastFocus)&&(!dlgOpen||$('#dlg').contains(lastFocus))?lastFocus:null;
+ if(dlgOpen&&!t){t=$('#dlgB input.len');}
+ if(!t&&tab==='rel')t=$('#len');
+ if(!t){toast('Mesure reçue : '+fmt(m,3)+' m (aucun champ actif)');return}
+ t.value=fmt(m,3);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));
+ if(t.id==='len'&&$('#auto').checked)addWall();else toast('Mesure : '+fmt(m,3)+' m');
+ if(t.id==='len')t.focus()}
+window.simulerMesure=onMeasure; // test sans Disto (console)
+function setBt(name){bt=name;const b=$('#btBtn');b.classList.toggle('on',!!name);b.textContent=name?'Disto : '+name:'Connecter le Disto'}
+$('#btBtn').onclick=async()=>{
+ if(!navigator.bluetooth){await ask('Bluetooth indisponible ici',`<p>Ce navigateur ne permet pas la connexion directe au Disto.</p><ul><li><b>Android</b> : ouvrir l'appli dans Chrome.</li><li><b>PC Windows</b> : Chrome ou Edge.</li><li><b>iPhone</b> : navigateur Bluefy, ou activer le mode clavier du Disto : la mesure s'écrit alors dans le champ sélectionné.</li></ul><p>La saisie manuelle reste possible partout.</p>`,[{l:'Compris',v:1}]);return}
+ if(bt){toast('Disto déjà connecté');return}
+ try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'DISTO'}],optionalServices:[SVC]});
+  dev.addEventListener('gattserverdisconnected',()=>{setBt(null);toast('Disto déconnecté')});
+  toast('Connexion…');const srv=await dev.gatt.connect();const s=await srv.getPrimaryService(SVC);const c=await s.getCharacteristic(CH);
+  c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;if(v.byteLength<4)return;const m=v.getFloat32(0,true);if(isFinite(m)&&m>0&&m<500)onMeasure(m)});
+  await c.startNotifications();setBt(dev.name||'DISTO');toast('Disto connecté : mesurez !')}
+ catch(e){if(e.name!=='NotFoundError')toast('Connexion impossible : '+e.message)}};
+
+/* ---------- assemblage ---------- */
+const ed=$('#ed');let cam=null,mode='sel',acc=null,accAl='debut',drag=null;const ptrs=new Map();
+const nivs=()=>{const d=D();return d?[...new Set(d.pieces.map(p=>p.niv||'RDC'))]:[]};
+let aNiv=null;
+function levelRooms(n){return D().pieces.filter(p=>(p.niv||'RDC')===n&&geom(p).closed)}
+function place(p){const others=levelRooms(p.niv||'RDC').filter(q=>q!==p&&q.x!=null);const g=geom({...p,x:0,y:0});let mx=1e9,my=1e9;g.poly.forEach(q=>{mx=Math.min(mx,q[0]);my=Math.min(my,q[1])});
+ if(!others.length){p.x=-mx;p.y=-my}else{const b=bounds(others);p.x=b.x1+1-mx;p.y=b.y0-my}p.r=p.r||0}
+function renderAss(){const d=D();const ok=d&&d.pieces.some(p=>geom(p).closed);$('#assEmpty').hidden=!!ok;$('#assBody').hidden=!ok;if(!ok)return;
+ const N=nivs().filter(n=>levelRooms(n).length);if(!N.includes(aNiv)){aNiv=R()&&N.includes(R().niv)?R().niv:N[0];cam=null}
+ $('#aNiv').innerHTML=N.map(n=>`<option${n===aNiv?' selected':''}>${esc(n)}</option>`).join('');
+ if(d.ep)$('#ep').value=d.ep;
+ let placed=false;levelRooms(aNiv).forEach(p=>{if(p.x==null){place(p);placed=true}});if(placed)save();
+ if(!cam)fit();drawEd();selUI()}
+$('#aNiv').onchange=e=>{aNiv=e.target.value;sel=null;cam=null;endAcc();renderAss()};
+$('#ep').onchange=e=>{D().ep=e.target.value;save();if(acc?.q)accoler()};
+function fit(){const b=bounds(levelRooms(aNiv));const r=ed.getBoundingClientRect();const v=fitBox(b,ed,1,6);cam={x:v.x,y:v.y,w:v.w}}
+$('#aFit').onclick=()=>{fit();drawEd()};
+function drawEd(){if(!cam)return;const r=ed.getBoundingClientRect(),h=cam.w*(r.height/(r.width||1));ed.setAttribute('viewBox',`${cam.x} ${cam.y} ${cam.w} ${h}`);
+ const k=Math.max(1,cam.w/14);let s='';
+ // grille 1 m
+ const g0x=Math.floor(cam.x),g0y=Math.floor(cam.y);if(cam.w<60){for(let x=g0x;x<cam.x+cam.w;x++)s+=`<line x1="${x}" y1="${cam.y}" x2="${x}" y2="${cam.y+h}" stroke="#eef0f3" stroke-width="${0.02*k}"/>`;for(let y=g0y;y<cam.y+h;y++)s+=`<line x1="${cam.x}" y1="${y}" x2="${cam.x+cam.w}" y2="${y}" stroke="#eef0f3" stroke-width="${0.02*k}"/>`}
+ levelRooms(aNiv).forEach(p=>{let hl=null;if(acc&&acc.p===p)hl=acc.wa;if(acc&&acc.q===p)hl=acc.wb;s+=roomSVG(p,{sel:p.id===sel,hl,k:Math.min(k,2.5)})});
+ ed.innerHTML=s}
+function toWorld(cx,cy){const r=ed.getBoundingClientRect(),f=cam.w/r.width;return[cam.x+(cx-r.left)*f,cam.y+(cy-r.top)*f]}
+function hitRoom(w){const L=levelRooms(aNiv);for(let i=L.length-1;i>=0;i--)if(inPoly(w,wgeom(L[i]).wp))return L[i];return null}
+function hitWall(w,rooms){let best=null,bd=cam.w/22;rooms.forEach(p=>wgeom(p).ww.forEach(x=>{const d=ptSeg(w,x.a,x.b);if(d<bd){bd=d;best={p,i:x.i}}}));return best}
+ed.addEventListener('pointerdown',e=>{ed.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];drag={t:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1]),w0:cam.w,m:toWorld((a[0]+b[0])/2,(a[1]+b[1])/2)};return}
+ const w=toWorld(e.clientX,e.clientY);
+ if(mode==='a1'){const p=levelRooms(aNiv).find(x=>x.id===sel);const h=hitWall(w,[p]);if(h){acc={p,wa:h.i};mode='a2';selUI();drawEd()}return}
+ if(mode==='a2'){const h=hitWall(w,levelRooms(aNiv).filter(x=>x!==acc.p));if(h){acc.q=h.p;acc.wb=h.i;mode='adj';accoler();selUI()}return}
+ const p=hitRoom(w);if(p&&mode!=='adj'){sel=p.id;roomId=p.id;drag={t:'move',p,s:w,x0:p.x,y0:p.y};drawEd();selUI()}else drag={t:'pan',s:[e.clientX,e.clientY],c:[cam.x,cam.y]}});
+ed.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=ed.getBoundingClientRect();
+ if(drag.t==='pinch'&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1])||1;cam.w=Math.min(400,Math.max(1.5,drag.w0*drag.d0/d));const f=cam.w/r.width;cam.x=drag.m[0]-((a[0]+b[0])/2-r.left)*f;cam.y=drag.m[1]-((a[1]+b[1])/2-r.top)*f;drawEd()}
+ else if(drag.t==='move'){const w=toWorld(e.clientX,e.clientY);drag.p.x=drag.x0+w[0]-drag.s[0];drag.p.y=drag.y0+w[1]-drag.s[1];drawEd()}
+ else if(drag.t==='pan'){const f=cam.w/r.width;cam.x=drag.c[0]-(e.clientX-drag.s[0])*f;cam.y=drag.c[1]-(e.clientY-drag.s[1])*f;drawEd()}});
+const up=e=>{ptrs.delete(e.pointerId);if(drag?.t==='move')save();if(!ptrs.size||drag?.t==='pinch')drag=null};
+ed.addEventListener('pointerup',up);ed.addEventListener('pointercancel',up);
+ed.addEventListener('wheel',e=>{e.preventDefault();const w=toWorld(e.clientX,e.clientY),f=e.deltaY>0?1.15:1/1.15;const nw=Math.min(400,Math.max(1.5,cam.w*f));const r=nw/cam.w;cam.x=w[0]-(w[0]-cam.x)*r;cam.y=w[1]-(w[1]-cam.y)*r;cam.w=nw;drawEd()},{passive:false});
+window.addEventListener('resize',()=>{if(tab==='ass')drawEd();if(tab==='rel')drawSk()});
+const selP=()=>levelRooms(aNiv).find(x=>x.id===sel);
+function selUI(){const p=selP();$('#aSel').textContent=p?`${p.nom} (${fmt(surfRet(p))} m², rotation ${fmt(((p.r%360)+360)%360,0)}°${p.m?', miroir':''})`:'aucune';
+ $$('#aTools button').forEach(b=>{if(b.id!=='aFit')b.disabled=!p||mode!=='sel'});
+ const H=$('#aHint');H.classList.toggle('acc',mode!=='sel');
+ H.textContent=mode==='a1'?`Touchez le mur de « ${p?.nom} » à accoler.`:mode==='a2'?'Touchez maintenant le mur de la pièce voisine contre lequel la placer.':mode==='adj'?'Pièce accolée. Ajustez l\'alignement si besoin, puis Terminer.':'Touchez une pièce pour la sélectionner, faites-la glisser pour la déplacer. Pincez ou molette pour zoomer.';
+ $('#accPanel').hidden=mode==='sel';$('#accTxt').textContent=mode==='adj'?`« ${acc.p.nom} » contre « ${acc.q.nom} »`:'Accoler : choisissez les deux murs';
+ $$('#accAl button').forEach(b=>b.classList.toggle('on',b.dataset.al===accAl))}
+$$('[data-rot]').forEach(b=>b.onclick=()=>{const p=selP();if(!p)return;const g=wgeom(p),c=centroid(g.wp);p.r=(p.r||0)+ +b.dataset.rot;const g2=wgeom(p),c2=centroid(g2.wp);p.x+=c[0]-c2[0];p.y+=c[1]-c2[1];save();drawEd();selUI()});
+$('#aMir').onclick=()=>{const p=selP();if(!p)return;const c=centroid(wgeom(p).wp);p.m=!p.m;const c2=centroid(wgeom(p).wp);p.x+=c[0]-c2[0];p.y+=c[1]-c2[1];save();drawEd();selUI()};
+let accBak=null;
+$('#aAcc').onclick=()=>{const p=selP();if(!p)return;if(levelRooms(aNiv).length<2){toast('Il faut au moins deux pièces sur ce niveau');return}accBak={id:p.id,x:p.x,y:p.y,r:p.r};mode='a1';acc=null;$('#accOff').value='0';selUI()};
+function accoler(){const{p,wa,q,wb}=acc;const e=(num($('#ep').value)||0)/100,off=(num($('#accOff').value)||0)/100;
+ const gq=wgeom(q),B=gq.ww[wb],nB=inward(gq,B);let gp=wgeom(p),A=gp.ww[wa];const nA=inward(gp,A);
+ const d=Math.atan2(-nB[1],-nB[0])-Math.atan2(nA[1],nA[0]);p.r=(p.r||0)+d/RAD;p.r=((p.r%360)+540)%360-180;p.r=Math.round(p.r*1e4)/1e4;
+ gp=wgeom(p);A=gp.ww[wa];const t=unit(sub(B.b,B.a));const pr=v=>dot(sub(v,B.a),t);
+ const dn=-e-dot(sub(A.a,B.a),nB);const pa=[pr(A.a),pr(A.b)].sort((x,y)=>x-y),L=B.len;
+ const dt=accAl==='debut'?-pa[0]+off:accAl==='fin'?L-pa[1]-off:L/2-(pa[0]+pa[1])/2+off;
+ p.x+=nB[0]*dn+t[0]*dt;p.y+=nB[1]*dn+t[1]*dt;save();drawEd()}
+$$('#accAl button').forEach(b=>b.onclick=()=>{accAl=b.dataset.al;selUI();if(mode==='adj')accoler()});
+$('#accOff').addEventListener('input',()=>{if(mode==='adj')accoler()});
+function endAcc(){mode='sel';acc=null}
+$('#accOk').onclick=()=>{accBak=null;endAcc();selUI();drawEd()};
+$('#accCancel').onclick=()=>{if(accBak){const p=D().pieces.find(x=>x.id===accBak.id);if(p){p.x=accBak.x;p.y=accBak.y;p.r=accBak.r;save()}}accBak=null;endAcc();selUI();drawEd()};
+
+/* ---------- export ---------- */
+function expRooms(n){const d=D();const N=nivs().filter(x=>levelRooms(x).length);const L=n==='*'?N:[n];let out=[],ox=0;
+ L.forEach(niv=>{const R0=levelRooms(niv);R0.forEach(p=>{if(p.x==null)place(p)});const b=bounds(R0);R0.forEach(p=>out.push({...p,x:p.x-b.x0+ox,y:p.y-b.y0,_niv:niv}));ox+=b.x1-b.x0+2.5});return{rooms:out,levels:L}}
+function planSVG(){const d=D(),n=$('#xNiv').value,ppm=+$('#xRes').value;const{rooms,levels}=expRooms(n);
+ const o={cotes:$('#xCot').checked,noms:$('#xNom').checked,surf:$('#xSur').checked,ouv:$('#xOuv').checked};
+ const b=bounds(rooms),m=0.9;const x0=b.x0-m,y0=b.y0-m-(levels.length>1?0.5:0);let W=b.x1-b.x0+2*m,H=b.y1-y0+m+1.9;W=Math.max(W,7);
+ let k=Math.min(6000/(W*ppm),6000/(H*ppm),1),px=ppm*k;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W*px)}" height="${Math.round(H*px)}" viewBox="${x0} ${y0} ${W} ${H}" font-family="Arial, Helvetica, sans-serif"><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#fff"/>`;
+ rooms.forEach(p=>s+=roomSVG(p,o));
+ if(levels.length>1){let ox=0;levels.forEach(niv=>{const R0=rooms.filter(p=>p._niv===niv),bb=bounds(R0);s+=`<text x="${bb.x0}" y="${bb.y0-0.55}" font-size="0.3" font-weight="700" fill="#3D7A5C">${esc(niv)}</text>`})}
+ const ty=b.y1+m+0.35;const S=rooms.reduce((a,p)=>a+surfRet(p),0);
+ s+=`<line x1="${x0+0.3}" y1="${ty-0.35}" x2="${x0+W-0.3}" y2="${ty-0.35}" stroke="#E5E7EB" stroke-width="0.02"/>`;
+ s+=`<text x="${x0+0.3}" y="${ty}" font-size="0.3" font-weight="700" fill="#2c5a44">${esc($('#xTit').value||d.nom)}</text>`;
+ s+=`<text x="${x0+0.3}" y="${ty+0.4}" font-size="0.2" fill="#6b7280">${esc(n==='*'?'Tous niveaux':n)} · ${rooms.length} pièce(s) · ${fmt(S)} m² · croquis du ${new Date().toLocaleDateString('fr-FR')} · non contractuel</text>`;
+ const sb=W>12?5:W>8?3:2,sx=x0+0.3,sy=ty+0.75;s+=`<g fill="#1F2937">`;for(let i=0;i<sb;i++)s+=`<rect x="${sx+i}" y="${sy}" width="1" height="0.12" fill="${i%2?'#fff':'#1F2937'}" stroke="#1F2937" stroke-width="0.015"/>`;for(let i=0;i<=sb;i++)s+=`<text x="${sx+i}" y="${sy+0.36}" font-size="0.16" text-anchor="middle">${i}</text>`;s+=`<text x="${sx+sb+0.2}" y="${sy+0.11}" font-size="0.16">m</text></g>`;
+ return s+'</svg>'}
+function renderExp(){const d=D();$('#expEmpty').hidden=!!d;$('#expBody').hidden=!d;if(!d)return;
+ const N=nivs().filter(x=>levelRooms(x).length);const cv=$('#xNiv').value;$('#xNiv').innerHTML=N.map(n=>`<option${n===cv?' selected':''}>${esc(n)}</option>`).join('')+(N.length>1?`<option value="*"${cv==='*'?' selected':''}>Tous les niveaux</option>`:'');
+ if(!$('#xTit').value||$('#xTit').dataset.d!==d.id){$('#xTit').value=d.nom+(d.adr?' – '+d.adr:'');$('#xTit').dataset.d=d.id}
+ $('#prev').innerHTML=N.length?planSVG():'<p class="muted">Aucune pièce fermée à exporter.</p>';
+ const rows=tabRows();$('#xTab').innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+`<tr><td></td><td><b>Total</b></td><td></td><td></td><td><b>${fmt(d.pieces.reduce((a,p)=>a+surfRet(p),0))}</b></td><td></td></tr>`}
+['#xNiv','#xRes','#xCot','#xNom','#xSur','#xOuv'].forEach(s=>$(s).addEventListener('change',renderExp));$('#xTit').addEventListener('input',()=>{$('#prev').innerHTML=planSVG()});
+function tabRows(){return D().pieces.filter(p=>geom(p).closed).map(p=>[p.niv,p.nom,fmt(geom(p).area),num(p.ded)?fmt(num(p.ded)):'',fmt(surfRet(p)),isFinite(num(p.hsp))?fmt(num(p.hsp)):''])}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const fname=ext=>(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+(($('#xNiv').value&&$('#xNiv').value!=='*')?'_'+$('#xNiv').value.replace(/\W+/g,''):'')+ext;
+function pngBlob(){return new Promise((res,rej)=>{const svg=planSVG(),img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('PNG')),'image/png')};img.onerror=()=>rej(new Error('image'));img.src=u})}
+$('#xPng').onclick=async()=>{try{dl(await pngBlob(),fname('.png'))}catch(e){toast('Export PNG impossible')}};
+$('#xSvg').onclick=()=>dl(new Blob([planSVG()],{type:'image/svg+xml'}),fname('.svg'));
+$('#xCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob()})]);toast('Image copiée : collez-la dans Liciel')}catch(e){toast('Copie impossible ici : utilisez le PNG')}};
+$('#xPdf').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Fenêtre bloquée : autorisez les pop-ups');return}const svg=planSVG().replace(/ width="\d+" height="\d+"/,'');w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('#xTit').value)}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}svg{width:100%;height:auto;max-height:188mm}</style></head><body>${svg}<script>onload=()=>setTimeout(()=>print(),200)<\/script></body></html>`);w.document.close()};
+$('#xTsv').onclick=async()=>{const t=[['Niveau','Pièce','Surface (m²)','Déduction (m²)','Retenue (m²)','HSP (m)'],...tabRows()].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Tableau copié')}catch(e){toast('Copie impossible')}};
+$('#xCsv').onclick=()=>{const t='﻿'+[['Niveau','Pièce','Surface (m²)','Déduction (m²)','Retenue (m²)','HSP (m)'],...tabRows()].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');dl(new Blob([t],{type:'text/csv'}),fname('.csv'))};
+$('#xJson').onclick=()=>dl(new Blob([JSON.stringify({app:'releve-plans',v:1,dossier:D()},null,1)],{type:'application/json'}),(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+'.json');
+
+/* ---------- démarrage ---------- */
+if(cur&&!D())cur=null;if(D())roomId=D().pieces[0]?.id||null;
+go(D()?'rel':'dos');
+}
+</script>
+</body>
+</html>
