@@ -84,7 +84,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.6</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.7</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -344,11 +344,11 @@ if(Mn&&o.ouv!==false)(p.ouv||[]).forEach(op=>{const w=g.ww[op.w];if(!w)return;co
   s+=`<line x1="${P1[0]}" y1="${P1[1]}" x2="${P2[0]}" y2="${P2[1]}" stroke="#fff" stroke-width="${0.09*k}"/>`;
   if(op.type!=='porte'){[-0.03,0.03].forEach(d=>s+=`<line x1="${P1[0]+ni[0]*d}" y1="${P1[1]+ni[1]*d}" x2="${P2[0]+ni[0]*d}" y2="${P2[1]+ni[1]*d}" stroke="#2563eb" stroke-width="${0.02*k}"/>`)}
   if(op.type==='porte'||op.type==='pfen'){const L=[P1[0]+ni[0]*l,P1[1]+ni[1]*l],sw=(ni[0]*u[1]-ni[1]*u[0])>0?1:0;s+=`<path d="M${P1[0]} ${P1[1]}L${L[0]} ${L[1]}A${l} ${l} 0 0 ${sw} ${P2[0]} ${P2[1]}" fill="none" stroke="#6b7280" stroke-width="${0.02*k}"/>`}});
- if(Tx&&o.cotes!==false)g.ww.forEach(w=>{if(w.len<0.05)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),sd=o.out?(o.nums?-0.74:-0.3):o.cin===false?-0.24:0.22,m=[(w.a[0]+w.b[0])/2+ni[0]*sd*k,(w.a[1]+w.b[1])/2+ni[1]*sd*k];let an=Math.atan2(u[1],u[0])/RAD;if(an>90)an-=180;if(an<=-90)an+=180;
-  s+=`<text x="${m[0]}" y="${m[1]}" font-size="${0.2*k}" text-anchor="middle" dominant-baseline="middle" fill="${w.calc?'#BE4D25':w.est?'#9ca3af':'#1F2937'}" transform="rotate(${an.toFixed(2)} ${m[0]} ${m[1]})">${w.est?'≈':''}${fmt(w.len)}${w.calc?'*':''}</text>`});
-if(Tx&&o.nums)g.ww.forEach(w=>{const ni=inward(g,w),dn=o.out?-0.36:0.3,m=[(w.a[0]+w.b[0])/2+ni[0]*dn*k,(w.a[1]+w.b[1])/2+ni[1]*dn*k];s+=`<circle cx="${m[0]}" cy="${m[1]}" r="${0.16*k}" fill="${w.calc?'#BE4D25':w.est?'#9ca3af':'#3D7A5C'}"/><text x="${m[0]}" y="${m[1]}" font-size="${0.18*k}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700">${w.i+1}</text>`});
+ if(Tx&&o.cotes!==false)g.ww.forEach(w=>{if(w.len<0.05)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),sw=Math.min(1,Math.max(0.55,w.len/(1.4*k))),sd=o.out?(o.nums?-0.56:-0.26):o.cin===false?-0.22:0.2,m=[(w.a[0]+w.b[0])/2+ni[0]*sd*k,(w.a[1]+w.b[1])/2+ni[1]*sd*k];let an=Math.atan2(u[1],u[0])/RAD;if(an>90)an-=180;if(an<=-90)an+=180;
+  s+=`<text x="${m[0]}" y="${m[1]}" font-size="${0.17*k*sw}" text-anchor="middle" dominant-baseline="middle" fill="${w.calc?'#BE4D25':w.est?'#9ca3af':'#1F2937'}" transform="rotate(${an.toFixed(2)} ${m[0]} ${m[1]})">${w.est?'≈':''}${fmt(w.len)}${w.calc?'*':''}</text>`});
+if(Tx&&o.nums)g.ww.forEach(w=>{const ni=inward(g,w),sw=Math.min(1,Math.max(0.55,w.len/(1.4*k))),dn=o.out?-0.27:0.26,m=[(w.a[0]+w.b[0])/2+ni[0]*dn*k,(w.a[1]+w.b[1])/2+ni[1]*dn*k];s+=`<circle cx="${m[0]}" cy="${m[1]}" r="${0.11*k*sw}" fill="${w.calc?'#BE4D25':w.est?'#9ca3af':'#3D7A5C'}"/><text x="${m[0]}" y="${m[1]}" font-size="${0.13*k*sw}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700">${w.i+1}</text>`});
 if(Tx&&g.closed&&(o.noms!==false||o.surf!==false)){const c=centroid(g.wp);let t='';
-  if(o.noms!==false)t+=`<text x="${c[0]}" y="${c[1]-(o.surf!==false?0.14*k:0)}" font-size="${0.26*k}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#2c5a44">${esc(p.nom)}</text>`;
+  if(o.noms!==false)t+=`<text x="${c[0]}" y="${c[1]-(o.surf!==false?0.14*k:0)}" font-size="${0.22*k}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#2c5a44">${esc(p.nom)}</text>`;
   if(o.surf!==false)t+=`<text x="${c[0]}" y="${c[1]+(o.noms!==false?0.2*k:0)}" font-size="${0.2*k}" text-anchor="middle" dominant-baseline="middle" fill="#1F2937">${fmt(surfRet(p))} m²</text>`;s+=t}
  return s;
 }
@@ -500,12 +500,12 @@ function drawSk(){const p=R(),svg=$('#sk');if(!p)return;
  const pts=g.pts;let b={x0:0,y0:0,x1:0,y1:0};pts.forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
  const end=pts[pts.length-1],h=p.murs.length?g.head+turn*RAD:(p.a0||0)*RAD,nx=[end[0]+Math.cos(h)*0.9,end[1]+Math.sin(h)*0.9];[nx].forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
  const v0=fitBox(b,svg,1.2,4),k0f=Math.max(1,v0.w/9),vF=fitBox(b,svg,1.25*k0f,4);if(skZ.room!==p.id||skZ.n!==p.murs.length&&skZ.f===1){skZ.room=p.id;skZ.n=p.murs.length;skZ.f=1;skZ.dx=0;skZ.dy=0}
- const v={w:vF.w/skZ.f,h:vF.h/skZ.f};v.x=vF.x+vF.w/2+skZ.dx-v.w/2;v.y=vF.y+vF.h/2+skZ.dy-v.h/2;skCur={...v,base:vF};svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);const k=Math.max(1,vF.w/9)/skZ.f;
+ const v={w:vF.w/skZ.f,h:vF.h/skZ.f};v.x=vF.x+vF.w/2+skZ.dx-v.w/2;v.y=vF.y+vF.h/2+skZ.dy-v.h/2;skCur={...v,base:vF};svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);const k=Math.max(0.8,vF.w/10)/Math.pow(skZ.f,0.8);
  let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#BE4D25"/></marker></defs>`;
  if(g.closed){s+=roomSVG(q,{nums:true,k,hl:k0>=0?k0:null,cin:false,out:true});if(p.tri&&g.poly.length>=4)diagList(p).forEach(d=>{const A=g.poly[d.a],B=g.poly[d.b];if(!A||!B||!okDiag(d,g.poly.length))return;const dv=num(d.l);s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#2563eb" stroke-width="${0.025*k}"${dv>0?'':` stroke-dasharray="${0.1*k} ${0.08*k}"`}/>`;if(dv>0){const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];s+=`<text x="${m[0]}" y="${m[1]}" font-size="${0.18*k}" fill="#2563eb" text-anchor="middle">${fmt(dv)}</text>`}});
   if(p.tri)g.poly.forEach((c,i)=>s+=`<text x="${c[0]}" y="${c[1]}" dx="${-0.18*k}" dy="${-0.12*k}" font-size="${0.22*k}" font-weight="700" fill="#2563eb">${L8(i)}</text>`)}
  else{g.pts.forEach((a,i)=>{if(i){const c=g.pts[i-1];s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${a[0]}" y2="${a[1]}" stroke="#1F2937" stroke-width="${0.06*k}"/>`;const m=[(a[0]+c[0])/2,(a[1]+c[1])/2];s+=`<text x="${m[0]}" y="${m[1]-0.18*k}" font-size="${0.2*k}" text-anchor="middle">${fmt(p.murs[i-1].l)}</text>`}})}
- s+=`<circle cx="0" cy="0" r="${0.09*k}" fill="#3D7A5C"/>`;
+ s+=`<circle cx="0" cy="0" r="${0.06*k}" fill="#3D7A5C"/>`;
  if(k0<0&&(!g.closed||g.calc))s+=`<line x1="${end[0]}" y1="${end[1]}" x2="${nx[0]}" y2="${nx[1]}" stroke="#BE4D25" stroke-width="${0.04*k}" stroke-dasharray="${0.08*k} ${0.06*k}" marker-end="url(#ar)"/>`;
  svg.innerHTML=s}
 /* portes et fenêtres */
@@ -734,7 +734,7 @@ function snap(p){snapHL=null;const thr=Math.max(0.12,cam.w/30),e=(num($('#ep').v
  if(dt!=null){p.x+=best.t[0]*dt;p.y+=best.t[1]*dt}
  snapHL={p:p.id,ia:best.ia,q:best.q.id,ib:best.ib}}
 function drawEd(){if(!cam)return;const r=ed.getBoundingClientRect(),h=cam.w*(r.height/(r.width||1));ed.setAttribute('viewBox',`${cam.x} ${cam.y} ${cam.w} ${h}`);
- const k=Math.max(1,cam.w/14);let s='';
+ const k=Math.min(2.5,Math.max(0.3,Math.pow(cam.w/14,0.8)));let s='';
  // grille 1 m
  const g0x=Math.floor(cam.x),g0y=Math.floor(cam.y);if(cam.w<60){for(let x=g0x;x<cam.x+cam.w;x++)s+=`<line x1="${x}" y1="${cam.y}" x2="${x}" y2="${cam.y+h}" stroke="#eef0f3" stroke-width="${0.02*k}"/>`;for(let y=g0y;y<cam.y+h;y++)s+=`<line x1="${cam.x}" y1="${y}" x2="${cam.x+cam.w}" y2="${y}" stroke="#eef0f3" stroke-width="${0.02*k}"/>`}
  const LR=levelRooms(aNiv),kk=Math.min(k,2.5);
@@ -984,7 +984,7 @@ $('#xCsv').onclick=()=>{const t='﻿'+[['Niveau','Pièce','Type','Sol (m²)','D�
 $('#xJson').onclick=()=>dl(new Blob([JSON.stringify({app:'releve-plans',v:1,dossier:D()},null,1)],{type:'application/json'}),(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+'.json');
 
 /* ---------- nouveautés ---------- */
-const NEWS=[['5.6','17/12/2026',['3D : les cotes et surfaces se retournent selon le côté d\'où l\'on regarde (plus de texte à l\'envers).']],['5.5','17/12/2026',['3D : cliquez un mur ou un rampant pour afficher directement dessus sa surface et toutes ses cotes (touchez ailleurs pour fermer).','3D : la longueur de chaque mur est cotée au niveau du sol (et non plus en haut du mur, où la longueur peut être différente sous un rampant).']],['5.4','17/12/2026',['Portes-fenêtres, baies vitrées et fenêtres de toit ; formes cintrée et ronde ; hauteur d\'allège des fenêtres.','Fenêtres de toit posées sur les rampants (plan, 3D, surfaces vitrées).','Vue détaillée d\'un mur ou d\'un rampant : surface au milieu et toutes les cotes autour (double-clic sur le croquis ou bouton « Mur n » de la synthèse).','Cotes de la 3D lisibles de dessus comme de côté.','Éléments, trémies, gaines… placés à partir de 2 murs (distance à chacun).','Surface de plancher : les demi-cloisons ne sont plus ajoutées par défaut (option dans Export).','Cette fenêtre des nouveautés (cliquez sur le numéro de version pour la revoir).']],
+const NEWS=[['5.7','17/12/2026',['Croquis et assemblage : numéros de murs, cotes, noms et points plus petits, réduits sur les murs courts et adaptés au zoom (les textes grossissent moins vite que le plan quand on zoome).']],['5.6','17/12/2026',['3D : les cotes et surfaces se retournent selon le côté d\'où l\'on regarde (plus de texte à l\'envers).']],['5.5','17/12/2026',['3D : cliquez un mur ou un rampant pour afficher directement dessus sa surface et toutes ses cotes (touchez ailleurs pour fermer).','3D : la longueur de chaque mur est cotée au niveau du sol (et non plus en haut du mur, où la longueur peut être différente sous un rampant).']],['5.4','17/12/2026',['Portes-fenêtres, baies vitrées et fenêtres de toit ; formes cintrée et ronde ; hauteur d\'allège des fenêtres.','Fenêtres de toit posées sur les rampants (plan, 3D, surfaces vitrées).','Vue détaillée d\'un mur ou d\'un rampant : surface au milieu et toutes les cotes autour (double-clic sur le croquis ou bouton « Mur n » de la synthèse).','Cotes de la 3D lisibles de dessus comme de côté.','Éléments, trémies, gaines… placés à partir de 2 murs (distance à chacun).','Surface de plancher : les demi-cloisons ne sont plus ajoutées par défaut (option dans Export).','Cette fenêtre des nouveautés (cliquez sur le numéro de version pour la revoir).']],
  ['5.3','17/12/2026',['3D : plafond en pente des rampants, surfaces écrites au sol, cotes en cm sur les murs.']],
  ['5.2','17/12/2026',['Alerte si la pièce ne se referme pas à 5 % près.']],
  ['5.1','17/12/2026',['Zoom sur le croquis, cotes à l\'extérieur, vue 3D de la pièce, cheminées et poteaux, synthèse de la pièce, correction du mur ajouté en trop.']]];
