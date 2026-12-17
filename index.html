@@ -84,7 +84,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.4</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.5</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -839,7 +839,7 @@ async function show3d(o){o=o||{};const box=$(o.box||'#v3'),msgEl=$(o.msg||'#v3ms
  const rooms=o.rooms||levelRooms(aNiv),b=bounds(rooms),cx=(b.x0+b.x1)/2,cz=(b.y0+b.y1)/2,e=(num($('#ep').value)||10)/100,t=Math.max(0.05,e/2);
  const wallM=new T.MeshLambertMaterial({color:0xece7de,side:T.DoubleSide}),glassM=new T.MeshLambertMaterial({color:0x8fb8de,transparent:true,opacity:0.45,side:T.DoubleSide}),picks=[],pal=[0xa9d3bb,0xf0cf9a,0xaec4e8,0xeab3a8,0xc9b6e2,0xcfdc9e];
  const slopeM=new T.MeshLambertMaterial({color:0x9cc3e6,transparent:true,opacity:0.6,side:T.DoubleSide,depthWrite:false}),dimM=new T.LineBasicMaterial({color:0x2f7fd8});
- const cuts=wallCuts(rooms),lab=box.querySelector('.v3lab')?.checked!==false;
+ const pillMap={},cuts=wallCuts(rooms),lab=box.querySelector('.v3lab')?.checked!==false;
  const V=(q,y)=>new T.Vector3(q[0]-cx,y,q[1]-cz);
  // texte dessiné sur une surface (sol, haut de mur, mur, rampant)
  const tex=(lines,o2)=>{const fs=64,pd=o2.pill?28:10,lh=fs*1.18,cv=document.createElement('canvas'),c0=cv.getContext('2d');const F=l=>`${l.b?700:500} ${fs*(l.s||1)}px Roboto,Arial,sans-serif`;
@@ -877,29 +877,44 @@ async function show3d(o){o=o||{};const box=$(o.box||'#v3'),msgEl=$(o.msg||'#v3ms
    out.push([L,0]);profPts(zc,w,Hh).reverse().forEach(q=>out.push(q));
    const pts=out.filter((q,i)=>!i||Math.hypot(q[0]-out[i-1][0],q[1]-out[i-1][1])>1e-4),shp=new T.Shape(pts.map(q=>new T.Vector2(q[0],q[1])));holes.forEach(hh=>shp.holes.push(new T.Path(hh.map(q=>new T.Vector2(q[0],q[1])))));
    const X=new T.Vector3(u[0],0,u[1]),Z=new T.Vector3().crossVectors(X,up),mo=Z.x*no[0]+Z.z*no[1]>0,me=new T.Mesh(new T.ExtrudeGeometry(shp,{depth:t,bevelEnabled:false}),wallM);
-   me.matrixAutoUpdate=false;me.matrix.makeBasis(X,up,Z);me.matrix.setPosition(V(mo?w.a:[w.a[0]+no[0]*t,w.a[1]+no[1]*t],0));me.userData={pid:p.id,wi:w.i};picks.push(me);sc.add(me);
+   me.matrixAutoUpdate=false;me.matrix.makeBasis(X,up,Z);me.matrix.setPosition(V(mo?w.a:[w.a[0]+no[0]*t,w.a[1]+no[1]*t],0));me.userData={pid:p.id,wi:w.i,face:()=>{const P0=D().pieces.find(x=>x.id===p.id)||p,O2=(P0.ouv||[]).filter(x=>x.w===w.i&&x.type!=='toit'),hs=O2.map(x=>{const s0=num(x.o)||0,l=num(x.l)||0.8,[bb,tt2]=ouvV({...x,l});return{pts:ouvPts({forme:x.forme||'rect'},s0,s0+l,bb,Math.min(tt2,prof(s0+l/2))),lbl:ouvLbl(x)}});
+    return{O:V([w.a[0]+ni[0]*0.012,w.a[1]+ni[1]*0.012],0),U:new T.Vector3(u[0],0,u[1]),Vd:up.clone(),N:new T.Vector3(ni[0],0,ni[1]),poly:[[0,0],[L,0],...profPts(zc,w,Hh).reverse()],holes:hs,area:wallSurf(p,null,w.i,Hh)-O2.reduce((a2,x)=>a2+ouvS(x),0),title:p.nom+' · mur '+(w.i+1),key:p.id+'|'+w.i}}};picks.push(me);sc.add(me);
    glass.forEach(hp=>{const gm=new T.Mesh(new T.ShapeGeometry(new T.Shape(hp.map(q=>new T.Vector2(q[0],q[1])))),glassM);gm.matrixAutoUpdate=false;gm.matrix.makeBasis(X,up,Z);gm.matrix.setPosition(V([w.a[0]+no[0]*t/2,w.a[1]+no[1]*t/2],0));sc.add(gm)});
    if(!lab)return;
-   // cote du mur sur le dessus, côté extérieur (comme une ligne de cote)
-   let top=0;for(let k=0;k<=20;k++)top=Math.max(top,prof(L*k/20));const off=t+0.14,yA=top+0.02,A=[w.a[0]+no[0]*off,w.a[1]+no[1]*off],B=[w.b[0]+no[0]*off,w.b[1]+no[1]*off];
+   // cote de la longueur au sol, côté extérieur, au niveau du sol
+   let top=0;for(let k=0;k<=20;k++)top=Math.max(top,prof(L*k/20));const off=t+0.14,yA=0.02,A=[w.a[0]+no[0]*off,w.a[1]+no[1]*off],B=[w.b[0]+no[0]*off,w.b[1]+no[1]*off];
    const lg=new T.BufferGeometry().setFromPoints([V(A,yA),V(B,yA),V(w.a,yA),V([w.a[0]+no[0]*(off+0.08),w.a[1]+no[1]*(off+0.08)],yA),V(w.b,yA),V([w.b[0]+no[0]*(off+0.08),w.b[1]+no[1]*(off+0.08)],yA)]);sc.add(new T.LineSegments(lg,dimM));
    let Xd=new T.Vector3(u[0],0,u[1]),Yd=new T.Vector3(no[0],0,no[1]);if(new T.Vector3().crossVectors(Xd,Yd).y<0)Xd.negate();
-   const lt=[{t:Math.round(L*100)+' cm',c:'#2f7fd8',b:1}],tt=tex(lt,{pill:1,bg:'rgba(255,255,255,0.85)'}),spm=new T.Sprite(new T.SpriteMaterial({map:tt.tx,depthTest:false,transparent:true})),sh2=dimW*0.75;spm.scale.set(sh2*tt.ar,sh2,1);spm.position.copy(V([(A[0]+B[0])/2+no[0]*dimW*0.5,(A[1]+B[1])/2+no[1]*dimW*0.5],yA+sh2*0.4));spm.renderOrder=12;sc.add(spm);
+   const lt=[{t:Math.round(L*100)+' cm',c:'#2f7fd8',b:1}],tt=tex(lt,{pill:1,bg:'rgba(255,255,255,0.85)'}),spm=new T.Sprite(new T.SpriteMaterial({map:tt.tx,depthTest:false,transparent:true})),sh2=dimW*0.75;spm.scale.set(sh2*tt.ar,sh2,1);spm.position.copy(V([(A[0]+B[0])/2+no[0]*dimW*0.5,(A[1]+B[1])/2+no[1]*dimW*0.5],yA+sh2*0.55));spm.renderOrder=12;sc.add(spm);
    // surface du mur, collée sur sa face intérieure
    const op=(p.ouv||[]).filter(x=>x.w===w.i).reduce((a2,x)=>a2+ouvS(x),0),sw=wallSurf(p,null,w.i,Hh),pl=[{t:'Mur '+(w.i+1)+' · '+fmt(sw-op)+' m²',c:'#fff',b:1}];
    let Xw=new T.Vector3(u[0],0,u[1]);const nW=new T.Vector3().crossVectors(Xw,up);if(nW.x*ni[0]+nW.z*ni[1]<0)Xw.negate();
-   const pw=Math.min(L*0.75,dimW*1.1*tex(pl,{pill:1}).ar),ym=Math.min(prof(L/2)*0.5,1.3);decal(pl,{pill:1},V([(w.a[0]+w.b[0])/2+ni[0]*0.015,(w.a[1]+w.b[1])/2+ni[1]*0.015],ym),Xw,up,pw)});
+   const pw=Math.min(L*0.75,dimW*1.1*tex(pl,{pill:1}).ar),ym=Math.min(prof(L/2)*0.5,1.3);pillMap[p.id+'|'+w.i]=decal(pl,{pill:1},V([(w.a[0]+w.b[0])/2+ni[0]*0.015,(w.a[1]+w.b[1])/2+ni[1]*0.015],ym),Xw,up,pw)});
   // surface des rampants, posée sur la pente
   if(lab&&zc.n){const pc=plafond(p);Object.keys(p.ramp||{}).forEach(i=>{const r=p.ramp[i],w=g.ww[+i],c=rampCalc(r),hm=num(r.hm);if(!w||!(c.dep>0)||!(hm>=0))return;const Hr=num(r.H)>0?num(r.H):Hh,u=unit(sub(w.b,w.a)),ni=inward(g,w);
    const m=[(w.a[0]+w.b[0])/2+ni[0]*c.dep/2,(w.a[1]+w.b[1])/2+ni[1]*c.dep/2],Ys=new T.Vector3(ni[0]*c.dep,Hr-hm,ni[1]*c.dep).normalize();let Xs=new T.Vector3(u[0],0,u[1]);if(new T.Vector3().crossVectors(Xs,Ys).y<0)Xs.negate();
-   const rf=rampFace(p,null,+i),tl=[{t:'Rampant '+fmt(rf?rf.area:num(r.r)*w.len)+' m²',c:'#fff',b:1}];decal(tl,{pill:1,bg:'#2f7fd8'},V(m,zc(m)+0.02),Xs,Ys,Math.min(w.len*0.7,dimW*1.1*tex(tl,{pill:1}).ar))})}
+   const rf=rampFace(p,null,+i),tl=[{t:'Rampant '+fmt(rf?rf.area:num(r.r)*w.len)+' m²',c:'#fff',b:1}];pillMap[p.id+'|r'+i]=decal(tl,{pill:1,bg:'#2f7fd8'},V(m,zc(m)+0.02),Xs,Ys,Math.min(w.len*0.7,dimW*1.1*tex(tl,{pill:1}).ar))})}
   (p.zones||[]).filter(z=>z.k==='elem').forEach(z=>{const w=g.ww[z.w];if(!w)return;const u=unit(sub(w.b,w.a)),ni=inward(g,w),L1=num(z.L)||0,l1=num(z.l)||0;if(!(L1>0&&l1>0))return;const a2=(num(z.o)||0)+L1/2,e1=(num(z.e)||0)+l1/2,c=[w.a[0]+u[0]*a2+ni[0]*e1,w.a[1]+u[1]*a2+ni[1]*e1],hz=zc(c);
    const me=new T.Mesh(z.f==='cyl'?new T.CylinderGeometry(L1/2,L1/2,hz,28):new T.BoxGeometry(L1,hz,l1),new T.MeshLambertMaterial({color:0x9ca3af}));me.position.set(c[0]-cx,hz/2,c[1]-cz);if(z.f!=='cyl')me.rotation.y=-Math.atan2(u[1],u[0]);sc.add(me);
    if(lab){const tl=[{t:zName(z),b:1,c:'#4b5563'},{t:fmt(zS(z))+' m²',c:'#4b5563'}];decal(tl,{},V([c[0]+ni[0]*(Math.max(L1,l1)/2+0.25),c[1]+ni[1]*(Math.max(L1,l1)/2+0.25)],0.014),new T.Vector3(1,0,0),new T.Vector3(0,0,-1),Math.min(1.4,dimW*1.6*tex(tl,{}).ar/2))}})});
  const span=Math.max(b.x1-b.x0,b.y1-b.y0,4),cam=new T.PerspectiveCamera(50,W/H,0.1,1000);cam.position.set(span*0.55,span*1.35,span*1.0);
  const ctl=new T.OrbitControls(cam,ren.domElement);ctl.target.set(0,0.6,0);ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.update();
+ let selG=null,selHid=null;const clearSel=()=>{if(selG){sc.remove(selG);selG=null}if(selHid){selHid.visible=true;selHid=null}};
+ const showFace=f=>{clearSel();selG=new T.Group();sc.add(selG);const P3=(q,d)=>f.O.clone().addScaledVector(f.U,q[0]).addScaledVector(f.Vd,q[1]).addScaledVector(f.N,d||0);
+  const sh=new T.Shape(f.poly.map(q=>new T.Vector2(q[0],q[1])));(f.holes||[]).forEach(h=>sh.holes.push(new T.Path(h.pts.map(q=>new T.Vector2(q[0],q[1])))));const fg=new T.ShapeGeometry(sh),pa=fg.attributes.position;for(let k=0;k<pa.count;k++){const v=P3([pa.getX(k),pa.getY(k)],0.004);pa.setXYZ(k,v.x,v.y,v.z)}fg.computeVertexNormals();
+  const fm=new T.Mesh(fg,new T.MeshBasicMaterial({color:0x7fb2e5,transparent:true,opacity:0.55,side:T.DoubleSide,depthWrite:false}));fm.renderOrder=8;selG.add(fm);
+  if(f.key&&pillMap[f.key]){selHid=pillMap[f.key];selHid.visible=false}const sg=Math.sign(sArea(f.poly))||1,seg=[],ch=Math.min(0.32,Math.max(0.16,span0/28)),txt=(lines,q,dir,o2,hh)=>{let X=P3(dir).sub(P3([0,0])).normalize(),Y=new T.Vector3().crossVectors(f.N,X).normalize();if(Y.y<-1e-6||(Math.abs(Y.y)<1e-6&&X.x<0)){X.negate();Y.negate()}const t2=tex(lines,o2||{});const m=decal(lines,o2||{},P3(q,0.01),X,Y,hh*t2.ar);sc.remove(m);m.renderOrder=11;m.material.depthTest=false;selG.add(m)};
+  f.poly.forEach((A,i)=>{const B=f.poly[(i+1)%f.poly.length],L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<0.02)return;const u2=[(B[0]-A[0])/L,(B[1]-A[1])/L],o=[u2[1]*sg,-u2[0]*sg],d1=0.12,a1=[A[0]+o[0]*d1,A[1]+o[1]*d1],b1=[B[0]+o[0]*d1,B[1]+o[1]*d1];
+   seg.push(P3(a1,0.01),P3(b1,0.01),P3(A,0.01),P3([A[0]+o[0]*(d1+0.05),A[1]+o[1]*(d1+0.05)],0.01),P3(B,0.01),P3([B[0]+o[0]*(d1+0.05),B[1]+o[1]*(d1+0.05)],0.01));
+   txt([{t:Math.round(L*100)+' cm',c:'#1f5fae',b:1}],[(a1[0]+b1[0])/2+o[0]*ch*0.75,(a1[1]+b1[1])/2+o[1]*ch*0.75],u2,{},ch)});
+  const lm=new T.LineSegments(new T.BufferGeometry().setFromPoints(seg),new T.LineBasicMaterial({color:0x1f5fae,depthTest:false}));lm.renderOrder=10;selG.add(lm);
+  (f.holes||[]).forEach(h=>{const hx=h.pts.map(q=>q[0]),hy=h.pts.map(q=>q[1]),a0=Math.min(...hx),a1=Math.max(...hx),b0=Math.min(...hy),b1=Math.max(...hy);txt([{t:Math.round((a1-a0)*100)+' × '+Math.round((b1-b0)*100)+' cm',c:'#1f5fae',b:1}],[(a0+a1)/2,(b0+b1)/2],[1,0],{},ch*0.8)});
+  const c=centroid(f.poly);txt([{t:fmt(f.area)+' m²',c:'#fff',b:1}],c,[1,0],{pill:1},ch*1.5);msgEl.textContent=f.title+' : '+fmt(f.area)+' m² (touchez ailleurs pour fermer)'};
  const rc=new T.Raycaster();let pd0=null;ren.domElement.addEventListener('pointerdown',e=>{pd0=[e.clientX,e.clientY]});ren.domElement.addEventListener('pointerup',e=>{if(!pd0||Math.hypot(e.clientX-pd0[0],e.clientY-pd0[1])>5)return;pd0=null;const r=ren.domElement.getBoundingClientRect();rc.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
-  const hit=rc.intersectObjects(picks,false)[0];if(!hit)return;const ud=hit.object.userData,P0=D().pieces.find(x=>x.id===ud.pid);if(!P0)return;if(ud.slope){const j=ud.slope.which([hit.point.x+ud.cx,hit.point.z+ud.cz]);if(j!=null){const rq=rooms.find(x=>x.id===ud.pid),gq=wgeom(rq);rampDetail(P0,j)}}else wallDetail(P0,ud.wi)});
+  const hit=rc.intersectObjects(picks,false)[0];if(!hit){clearSel();msgEl.textContent='';return}const ud=hit.object.userData,P0=D().pieces.find(x=>x.id===ud.pid);if(!P0)return;
+  if(ud.slope){const j=ud.slope.which([hit.point.x+ud.cx,hit.point.z+ud.cz]);if(j==null)return;const rq=rooms.find(x=>x.id===ud.pid),gq=wgeom(rq),w=gq.ww[j],r=rq.ramp[j],cc=rampCalc(r),rr=num(r.r),hm=num(r.hm),Hr=num(r.H)>0?num(r.H):(num(rq.hsp)>0?num(rq.hsp):2.5),fc=rampFace(rq,null,j);if(!w||!fc)return;const u=unit(sub(w.b,w.a)),ni=inward(gq,w),U=new T.Vector3(u[0],0,u[1]),Vd=new T.Vector3(ni[0]*cc.dep/rr,(Hr-hm)/rr,ni[1]*cc.dep/rr);let N=new T.Vector3().crossVectors(U,Vd).normalize();if(N.y<0)N.negate();
+   const TT=(rq.ouv||[]).filter(x=>x.w===j&&x.type==='toit');showFace({O:V(w.a,hm+0.02),U,Vd,N,poly:fc.poly,holes:TT.map(x=>{const s0=num(x.o)||0,l=num(x.l)||0.8,b=num(x.al)||0;return{pts:ouvPts({},s0,s0+l,b,b+(num(x.h)||1)),lbl:'Fenêtre de toit'}}),area:fc.area-TT.reduce((a2,x)=>a2+ouvS(x),0),title:rq.nom+' · rampant du mur '+(j+1),key:rq.id+'|r'+j})}
+  else showFace(ud.face())});
  const loop=()=>{if(!v3)return;ctl.update();ren.render(sc,cam);v3.raf=requestAnimationFrame(loop)};v3={ren,raf:0,o};loop()}
 function stop3d(){if(v3){cancelAnimationFrame(v3.raf);v3.ren.dispose();v3=null}}
 $('#a3d').onclick=()=>show3d();
@@ -968,7 +983,7 @@ $('#xCsv').onclick=()=>{const t='﻿'+[['Niveau','Pièce','Type','Sol (m²)','D�
 $('#xJson').onclick=()=>dl(new Blob([JSON.stringify({app:'releve-plans',v:1,dossier:D()},null,1)],{type:'application/json'}),(D().nom.replace(/[^\w\-àâçéèêëîïôûùüÿ ]+/gi,'').trim().replace(/\s+/g,'_')||'releve')+'.json');
 
 /* ---------- nouveautés ---------- */
-const NEWS=[['5.4','17/12/2026',['Portes-fenêtres, baies vitrées et fenêtres de toit ; formes cintrée et ronde ; hauteur d\'allège des fenêtres.','Fenêtres de toit posées sur les rampants (plan, 3D, surfaces vitrées).','Vue détaillée d\'un mur ou d\'un rampant : surface au milieu et toutes les cotes autour (clic en 3D, double-clic sur le croquis ou bouton « Mur n » de la synthèse).','Cotes de la 3D lisibles de dessus comme de côté.','Éléments, trémies, gaines… placés à partir de 2 murs (distance à chacun).','Surface de plancher : les demi-cloisons ne sont plus ajoutées par défaut (option dans Export).','Cette fenêtre des nouveautés (cliquez sur le numéro de version pour la revoir).']],
+const NEWS=[['5.5','17/12/2026',['3D : cliquez un mur ou un rampant pour afficher directement dessus sa surface et toutes ses cotes (touchez ailleurs pour fermer).','3D : la longueur de chaque mur est cotée au niveau du sol (et non plus en haut du mur, où la longueur peut être différente sous un rampant).']],['5.4','17/12/2026',['Portes-fenêtres, baies vitrées et fenêtres de toit ; formes cintrée et ronde ; hauteur d\'allège des fenêtres.','Fenêtres de toit posées sur les rampants (plan, 3D, surfaces vitrées).','Vue détaillée d\'un mur ou d\'un rampant : surface au milieu et toutes les cotes autour (double-clic sur le croquis ou bouton « Mur n » de la synthèse).','Cotes de la 3D lisibles de dessus comme de côté.','Éléments, trémies, gaines… placés à partir de 2 murs (distance à chacun).','Surface de plancher : les demi-cloisons ne sont plus ajoutées par défaut (option dans Export).','Cette fenêtre des nouveautés (cliquez sur le numéro de version pour la revoir).']],
  ['5.3','17/12/2026',['3D : plafond en pente des rampants, surfaces écrites au sol, cotes en cm sur les murs.']],
  ['5.2','17/12/2026',['Alerte si la pièce ne se referme pas à 5 % près.']],
  ['5.1','17/12/2026',['Zoom sur le croquis, cotes à l\'extérieur, vue 3D de la pièce, cheminées et poteaux, synthèse de la pièce, correction du mur ajouté en trop.']]];
