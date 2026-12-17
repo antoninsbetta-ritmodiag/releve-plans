@@ -14,6 +14,7 @@ header{background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;p
 header b{font-size:18px}
 #dosName{opacity:.85;flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ver{font-size:12px;font-weight:600;opacity:.85;border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:3px 8px;white-space:nowrap}
+#gBtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:7px 12px;font-weight:600;min-height:38px;white-space:nowrap}#gBtn.on{background:rgba(255,255,255,.18)}#gBtn.warn{border-color:#F2C84B;color:#F2C84B}
 #btBtn{background:#fff;color:var(--g2);border:0;border-radius:22px;padding:8px 14px;font-weight:600;min-height:40px}
 #btBtn.on{background:#F2C84B;color:#282926}
 nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
@@ -81,7 +82,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><span id="ver" title="Version de l'application">v4.3</span><button id="btBtn" type="button">Connecter le Disto</button></header>
+<header><b>Relevé de plans</b><span id="dosName">Aucun dossier ouvert</span><button id="gBtn" type="button" title="Compte Google Ritmodiag">Se connecter</button><span id="ver" title="Version de l'application">v5.0</span><button id="btBtn" type="button">Connecter le Disto</button></header>
 <nav><button data-tab="dos" class="on">Dossiers</button><button data-tab="rel">Relevé</button><button data-tab="ass">Assemblage</button><button data-tab="exp">Export</button></nav>
 <main>
 
@@ -91,7 +92,9 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
     <div class="grid"><label>Nom ou n° de mission<input id="nNom" placeholder="ex. 2026-1234 Dupont"></label><label>Adresse<input id="nAdr" placeholder="facultatif"></label></div>
     <div class="row"><button class="b" id="nCreate" type="button">Créer le dossier</button><label class="b sec" style="flex-direction:row;color:var(--g2);font-size:15px">Importer un dossier (.json)<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
   </div>
+  <div id="cloudBox" class="card"></div>
   <div id="dosList"></div>
+  <div id="adminBox"></div>
   <details class="card"><summary><b>Comment ça marche</b></summary>
     <ol class="help">
       <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises : ajoutez une ou plusieurs diagonales entre les coins de votre choix (une seule suffit pour une pièce à 4 murs), et « Mettre à l'échelle » si un seul mur est mesuré. Touchez un mur (sur le croquis ou dans le tableau) pour le sélectionner : chaque mesure s'y range et l'appli passe au mur suivant.</li>
@@ -213,7 +216,7 @@ const fmt=(n,d=2)=>isFinite(n)?n.toFixed(d).replace('.',','):'–';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D=()=>db.dossiers.find(d=>d.id===cur);
 const R=()=>D()?.pieces.find(p=>p.id===roomId);
-function save(){const d=D();if(d)d.maj=Date.now();db.cur=cur;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Sauvegarde sur l\'appareil impossible')}}
+function save(){const d=D();if(d)d.maj=Date.now();db.cur=cur;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Sauvegarde sur l\'appareil impossible')}cloudQueue()}
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2200)}
 
 /* ---------- dialogue ---------- */
@@ -343,11 +346,11 @@ function render(){const d=D();$('#dosName').textContent=d?d.nom:'Aucun dossier o
  if(tab==='dos')renderDos();if(tab==='rel')renderRel();if(tab==='ass')renderAss();if(tab==='exp')renderExp()}
 
 /* ---------- dossiers ---------- */
-function renderDos(){const L=[...db.dossiers].sort((a,b)=>(b.maj||0)-(a.maj||0));
- $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+surfRet(p),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b><div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m²<br>${d.cree?'créé le '+dh(d.cree)+' · ':''}modifié le ${dh(d.maj||Date.now())}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b sec sm" data-ren="${d.id}" type="button">Renommer</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):'<p class="muted">Aucun dossier pour l\'instant.</p>';
+function renderDos(){gUI();renderAdmin();const L=[...db.dossiers].sort((a,b)=>(b.maj||0)-(a.maj||0));
+ $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+surfRet(p),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b>${d.owner&&d.owner!==gu?.email?` <span class="muted">· dossier de ${esc(d.owner)}</span>`:''}<div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m²<br>${d.cree?'créé le '+dh(d.cree)+' · ':''}modifié le ${dh(d.maj||Date.now())}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b sec sm" data-ren="${d.id}" type="button">Renommer</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):'<p class="muted">Aucun dossier pour l\'instant.</p>';
  $$('[data-open]').forEach(b=>b.onclick=()=>{cur=b.dataset.open;roomId=D().pieces[0]?.id||null;sel=null;save();go('rel')});
  $$('[data-ren]').forEach(b=>b.onclick=()=>renDos(db.dossiers.find(x=>x.id===b.dataset.ren)));
- $$('[data-del]').forEach(b=>b.onclick=async()=>{const d=db.dossiers.find(x=>x.id===b.dataset.del);const r=await ask('Supprimer le dossier ?',`<p>« ${esc(d.nom)} » et ses ${d.pieces.length} pièce(s) seront effacés de cet appareil.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;db.dossiers=db.dossiers.filter(x=>x!==d);if(cur===d.id)cur=null;save();render()});
+ $$('[data-del]').forEach(b=>b.onclick=async()=>{const d=db.dossiers.find(x=>x.id===b.dataset.del);const r=await ask('Supprimer le dossier ?',`<p>« ${esc(d.nom)} » et ses ${d.pieces.length} pièce(s) seront effacés de cet appareil.</p>`,[{l:'Annuler',c:'sec'},{l:'Supprimer',c:'warn',v:1}]);if(!r)return;db.dossiers=db.dossiers.filter(x=>x!==d);cloudTrash(d);if(cur===d.id)cur=null;save();render()});
 }
 async function renDos(d){if(!d)return;const r=await ask('Renommer le dossier',`<label>Nom ou n° de mission<input name="nom" value="${esc(d.nom)}"></label><label>Adresse<input name="adr" value="${esc(d.adr||'')}"></label>`,[{l:'Annuler',c:'sec'},{l:'Enregistrer',v:1}]);if(!r)return;const n=r.vals.nom.trim();if(n)d.nom=n;d.adr=r.vals.adr.trim();save();render();toast('Dossier renommé')}
 $('#dosName').onclick=()=>renDos(D());$('#dosName').title='Toucher pour renommer le dossier';
@@ -520,6 +523,57 @@ async function zoneDlg(k,idx){const p=R(),g=geom(p);if(!g.closed){toast('Fermez 
  const r=await pr;if(!r)return;const n={k,w:+r.vals.w,o:num(r.vals.o)||0,e:num(r.vals.e)||0,L:num(r.vals.L),l:num(r.vals.l)};if(!(n.L>0&&n.l>0)){toast('Longueur et largeur obligatoires');return}
  if(idx!=null)p.zones[idx]=n;else p.zones.push(n);save();renderRel()}
 $$('[data-zk]').forEach(b=>b.onclick=()=>zoneDlg(b.dataset.zk));
+/* ---------- comptes Google Ritmodiag + sauvegarde Drive ---------- */
+const GCID=window.RP_GCID||'948871660862-9g6584pfnt1uaalg2dlblhalla7adfuq.apps.googleusercontent.com';// identifiant client OAuth (projet Google Cloud interne Ritmodiag)
+const ADMIN='antonin.sbetta@ritmodiag.com',HD='ritmodiag.com',FOLDER='Relevés de plans',API='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/';
+const CK='releve-plans.compte';let gu=(()=>{try{return JSON.parse(localStorage.getItem(CK))}catch(e){return null}})()||null;// {email,name}
+let gTok=null,gExp=0,gTC=null,gFid=null,gState='off',gLast=0,gBusy=false,gTimer=null,gAdmin=null;
+const isAdmin=()=>gu?.email===ADMIN;
+function gUI(){const b=$('#gBtn');b.classList.toggle('on',gState==='ok');b.classList.toggle('warn',gState==='exp'||gState==='err');
+ b.textContent=!gu?'Se connecter':gState==='ok'?(gBusy?'☁ Synchro…':'☁ '+gu.email.split('@')[0]):gState==='busy'?'Connexion…':'☁ Se reconnecter';
+ const c=$('#cloudBox');if(!c)return;
+ c.innerHTML=!gu?`<b>Compte Ritmodiag</b><p class="muted" style="margin:4px 0">Connectez-vous avec votre compte Google @ritmodiag.com : vos dossiers sont sauvegardés dans votre Google Drive (dossier « ${FOLDER} ») et retrouvés sur tous vos appareils. Sans connexion, l'appli fonctionne mais les dossiers restent sur cet appareil.</p><button class="b" id="gIn" type="button">Se connecter avec Google</button>`
+  :`<b>Compte : ${esc(gu.email)}</b>${isAdmin()?' <span class="muted">(administrateur)</span>':''}<p class="muted" style="margin:4px 0">${gState==='ok'?`Dossiers sauvegardés dans Google Drive${gLast?' · dernière synchro à '+new Date(gLast).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:gState==='err'?'Erreur de synchronisation : les dossiers restent sur l\'appareil, réessayez.':'Session expirée : reconnectez-vous pour reprendre la sauvegarde (les dossiers restent sur l\'appareil en attendant).'}</p><div class="row"><button class="b sec sm" id="gSync" type="button">${gState==='ok'?'Synchroniser':'Se reconnecter'}</button><button class="b sec sm" id="gOut" type="button">Se déconnecter</button></div>`;
+ $('#gIn')&&($('#gIn').onclick=gLogin);$('#gSync')&&($('#gSync').onclick=()=>gState==='ok'?cloudSync():gLogin());$('#gOut')&&($('#gOut').onclick=gLogout)}
+$('#gBtn').onclick=()=>{if(!gu||gState!=='ok')gLogin();else go('dos')};
+async function gLogin(){if(!GCID){await ask('Connexion pas encore activée',`<p>La clé de connexion Google Ritmodiag n'est pas encore installée dans l'appli. L'appli fonctionne normalement : vos dossiers restent sur cet appareil.</p>`,[{l:'Compris',v:1}]);return}
+ gState='busy';gUI();try{if(!window.google?.accounts?.oauth2)await loadScript('https://accounts.google.com/gsi/client');}catch(e){gState=gu?'exp':'off';gUI();toast('Connexion impossible : pas de réseau');return}
+ if(!gTC)gTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/drive openid email profile',hd:HD,login_hint:gu?.email||'',callback:async r=>{if(r.error){gState=gu?'exp':'off';gUI();return}gTok=r.access_token;gExp=Date.now()+(r.expires_in-60)*1000;
+  try{const me=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+gTok}})).json();
+   if(!/@ritmodiag\.com$/i.test(me.email||'')){gTok=null;gState='off';gUI();await ask('Compte non autorisé',`<p>Utilisez votre compte <b>@ritmodiag.com</b> (compte utilisé : ${esc(me.email||'?')}).</p>`,[{l:'Compris',v:1}]);return}
+   gu={email:me.email.toLowerCase(),name:me.name||''};localStorage.setItem(CK,JSON.stringify(gu));gState='ok';gFid=null;gUI();await cloudSync(true)}catch(e){gState='err';gUI()}},error_callback:()=>{gState=gu?'exp':'off';gUI()}});
+ gTC.requestAccessToken({prompt:gu?'':'select_account'})}
+function gLogout(){if(gTok&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(gTok,()=>{});gTok=null;gu=null;gFid=null;gAdmin=null;gState='off';localStorage.removeItem(CK);gUI();renderAdmin();toast('Déconnecté : les dossiers restent sur cet appareil')}
+async function gf(url,o={}){if(!gTok||Date.now()>gExp){gState='exp';gUI();throw new Error('exp')}const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+gTok,...(o.headers||{})}});if(r.status===401){gState='exp';gTok=null;gUI();throw new Error('exp')}if(!r.ok)throw new Error('HTTP '+r.status);return r}
+const gq=q=>gf(API+'files?pageSize=1000&fields=files(id,name,modifiedTime,appProperties,owners(emailAddress,displayName))&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>j.files||[]);
+async function gFolder(){if(gFid)return gFid;const L=await gq(`name='${FOLDER}' and mimeType='application/vnd.google-apps.folder' and 'me' in owners and trashed=false`);
+ if(L.length)gFid=L[0].id;else{const r=await gf(API+'files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER,mimeType:'application/vnd.google-apps.folder',appProperties:{rp:'root'}})});gFid=(await r.json()).id}
+ if(!isAdmin()){try{await gf(API+`files/${gFid}/permissions?sendNotificationEmail=false`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:ADMIN})})}catch(e){}}
+ return gFid}
+async function gPut(d,parent){const meta={name:`${d.nom} (${d.id}).json`,appProperties:{rp:'dos',did:d.id,maj:String(d.maj||0)}};if(!d.fid&&parent)meta.parents=[parent];
+ const B='rp'+Math.random().toString(36).slice(2),data={...d};delete data.fid;delete data.sync;delete data.owner;
+ const body=`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${B}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${B}--`;
+ const r=await gf(UP+'files'+(d.fid?'/'+d.fid:'')+'?uploadType=multipart&fields=id',{method:d.fid?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+B},body});d.fid=(await r.json()).id;d.sync=d.maj||0}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+async function cloudSync(first){if(gState!=='ok'||gBusy)return;gBusy=true;gUI();
+ try{const fid=await gFolder(),L=await gq(`'${fid}' in parents and trashed=false`);let ch=0;
+  for(const f of L){const did=f.appProperties?.did,rm=+(f.appProperties?.maj||0);if(!did)continue;let d=db.dossiers.find(x=>x.id===did);
+   if(!d||rm>(d.maj||0)){const j=await(await gf(API+`files/${f.id}?alt=media`)).json();j.fid=f.id;j.sync=rm;j.maj=rm;if(d)Object.keys(d).forEach(k=>delete d[k]),Object.assign(d,j);else db.dossiers.push(j);ch++}
+   else if(!d.fid)d.fid=f.id}
+  for(const d of db.dossiers){if(d.owner&&d.owner!==gu.email){if(d.fid&&(d.maj||0)>(d.sync||0))await gPut(d);continue}if(!d.fid||(d.maj||0)>(d.sync||0))await gPut(d,fid)}
+  persist();gLast=Date.now();if(ch&&first)toast(ch+' dossier(s) récupéré(s) depuis Drive');if(ch)render();if(isAdmin())await loadAdmin()}
+ catch(e){if(gState==='ok')gState='err'}gBusy=false;gUI()}
+function cloudQueue(){if(gState!=='ok')return;clearTimeout(gTimer);gTimer=setTimeout(()=>cloudSync(),2500)}
+async function cloudTrash(d){if(gState!=='ok'||!d.fid||(d.owner&&d.owner!==gu.email))return;try{await gf(API+'files/'+d.fid,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){}}
+/* administration : dossiers des autres utilisateurs (dossiers Drive partagés avec l'admin) */
+async function loadAdmin(){const F=await gq(`name='${FOLDER}' and mimeType='application/vnd.google-apps.folder' and not 'me' in owners and trashed=false`);const out=[];
+ for(const f of F){const o=f.owners?.[0]||{},files=await gq(`'${f.id}' in parents and trashed=false`);out.push({email:o.emailAddress||'?',name:o.displayName||'',files:files.filter(x=>x.appProperties?.did)})}
+ gAdmin=out;renderAdmin()}
+function renderAdmin(){const el=$('#adminBox');if(!el)return;if(!isAdmin()||!gAdmin){el.innerHTML='';return}
+ el.innerHTML=`<h2>Dossiers des utilisateurs</h2>`+(gAdmin.length?gAdmin.map((u,ui)=>`<div class="card"><b>${esc(u.name||u.email)}</b> <span class="muted">${esc(u.email)} · ${u.files.length} dossier(s)</span>${u.files.map((f,fi)=>`<div class="ouv"><span>${esc(f.name.replace(/ \([^)]*\)\.json$/,''))} <span class="muted">· modifié le ${dh(f.modifiedTime)}</span></span><button class="b sm" data-ao="${ui}:${fi}" type="button">Ouvrir</button></div>`).join('')}</div>`).join(''):'<p class="muted">Aucun utilisateur n\'a encore sauvegardé de dossier.</p>');
+ $$('[data-ao]').forEach(b=>b.onclick=async()=>{const[ui,fi]=b.dataset.ao.split(':').map(Number),u=gAdmin[ui],f=u.files[fi];try{const j=await(await gf(API+`files/${f.id}?alt=media`)).json();
+  j.fid=f.id;j.owner=u.email;j.sync=+(f.appProperties?.maj||0);j.maj=j.sync;const i=db.dossiers.findIndex(x=>x.id===j.id);if(i>=0)db.dossiers[i]=j;else db.dossiers.push(j);cur=j.id;roomId=j.pieces[0]?.id||null;persist();toast('Dossier de '+(u.name||u.email)+' ouvert');go('rel')}catch(e){toast('Ouverture impossible')}})}
+gState=gu?'exp':'off';gUI();
 /* ---------- Bluetooth Disto ---------- */
 let lastFocus=null;document.addEventListener('focusin',e=>{if(e.target.matches('input.len')){lastFocus=e.target;$$('input.len.hot').forEach(i=>i.classList.remove('hot'));e.target.classList.add('hot')}});
 function onMeasure(m){m=Math.round(m*1000)/1000;navigator.vibrate?.(40);
