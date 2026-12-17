@@ -93,7 +93,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
   <div id="dosList"></div>
   <details class="card"><summary><b>Comment ça marche</b></summary>
     <ol class="help">
-      <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises (diagonales depuis le coin A), et « Mettre à l'échelle » si un seul mur est mesuré.</li>
+      <li><b>Relevé</b> : « Dessiner la pièce » (touchez les coins), puis mesurez chaque mur au Disto dans l'ordre : la cote se range toute seule. Vous pouvez aussi relever sans dessin en indiquant droite / gauche avant chaque mur. Option « Triangulation » pour les pièces biaises (diagonales depuis le coin A), et « Mettre à l'échelle » si un seul mur est mesuré. Touchez un mur (sur le croquis ou dans le tableau) pour le sélectionner : chaque mesure s'y range et l'appli passe au mur suivant.</li>
       <li>Le dernier mur peut être mesuré (contrôle de fermeture) ou laissé au calcul (trait orange).</li>
       <li><b>Assemblage</b> : déplacez les pièces au doigt ; avec « Aimant », elles se collent toutes seules à la pièce voisine (épaisseur de cloison respectée). Les portes d'une pièce apparaissent aussi sur la pièce voisine. Pour un placement précis : « Accoler » : touchez le mur de la pièce à placer, puis le mur de la pièce voisine. L'épaisseur de cloison est respectée.</li>
       <li><b>Export</b> : image PNG à importer dans le module Plan de Liciel (fond de carte ou « Importer une image copiée »), PDF, et tableau des surfaces à reporter dans le module Mesurage.</li>
@@ -113,7 +113,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
       <label>Hauteur s/plafond (m)<input id="rHsp" class="len" inputmode="decimal"></label>
       <label>Surface à déduire (m²)<input id="rDed" inputmode="decimal" placeholder="ex. &lt; 1,80 m"></label>
     </div>
-    <div class="row"><button class="b sec sm" id="drawBtn" type="button">✎ Dessiner la pièce</button><button class="b sec sm" id="scaleBtn" type="button">Mettre à l'échelle…</button><label class="ck"><input type="checkbox" id="rTri">Triangulation</label></div>
+    <div class="row"><button class="b sec sm" id="drawBtn" type="button">✎ Dessiner la pièce</button><button class="b sec sm" id="scaleBtn" type="button">Mettre à l'échelle…</button><label class="ck"><input type="checkbox" id="rTri">Triangulation</label><button class="b sec sm" id="impRooms" type="button">Récupérer des pièces…</button></div>
     <div id="drawBar" class="hint acc" hidden><b>Dessin :</b> touchez les coins de la pièce dans l'ordre, puis touchez le premier coin pour fermer. Les traits s'alignent tout seuls à l'horizontale et à la verticale.<div class="row"><button class="b sec sm" id="drawUndo" type="button">Annuler le point</button><button class="b sm" id="drawEnd" type="button">Terminer</button><button class="b warn sm" id="drawCancel" type="button">Abandonner</button></div></div>
     <svg id="sk" class="view"></svg>
     <div class="kpi"><div><small>Surface</small><strong id="kS">–</strong></div><div><small>Périmètre</small><strong id="kP">–</strong></div><div id="kFbox"><small>Fermeture</small><strong id="kF">–</strong></div></div>
@@ -145,6 +145,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
       <button class="b sec sm" id="aMir" type="button">Miroir</button>
       <button class="b sec sm" id="aFit" type="button">Recentrer</button>
       <label class="ck"><input type="checkbox" id="aMag" checked>Aimant</label>
+      <button class="b sm" id="a3d" type="button">Vue 3D</button>
     </div>
     <div class="card" id="accPanel" hidden>
       <div class="row"><b id="accTxt"></b></div>
@@ -152,6 +153,7 @@ ol.help{padding-left:20px;margin:6px 0}ol.help li{margin:4px 0}
       <div class="row"><label style="max-width:200px">Décalage le long du mur (cm)<input id="accOff" inputmode="decimal" value="0"></label><button class="b" id="accOk" type="button">Terminer</button><button class="b sec" id="accCancel" type="button">Annuler</button></div>
     </div>
     <svg id="ed" class="view"></svg>
+    <div id="v3" class="card" hidden><div class="row" style="justify-content:space-between;margin-top:0"><b>Vue 3D</b><span class="muted" id="v3msg"></span><button class="b sec sm" id="v3x" type="button">Fermer la 3D</button></div><div id="v3c" style="height:min(64vh,620px);border-radius:10px;overflow:hidden;background:#eef1f4;touch-action:none"></div><p class="muted">Faites tourner avec un doigt ou la souris, zoomez en pinçant ou à la molette. Hauteur des murs : hauteur sous plafond de chaque pièce (2,50 m si vide).</p></div>
     <p class="muted">Sélection : <b id="aSel">aucune</b></p>
   </div>
 </section>
@@ -205,7 +207,7 @@ let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 function ask(title,body,btns){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgB').innerHTML=body;
  $('#dlgA').innerHTML=btns.map((b,i)=>`<button class="b ${b.c||''}" value="${i}" type="button">${esc(b.l)}</button>`).join('');
  $$('#dlgA button').forEach(b=>b.onclick=()=>{const v=btns[+b.value].v;const vals={};$$('#dlgB [name]').forEach(i=>vals[i.name]=i.type==='checkbox'?i.checked:i.value);d.close();res(v==null?null:{v,vals})});
- d.onclose=()=>res(null);d.showModal();const f=$('#dlgB input');if(f){f.focus();f.select?.()}})}
+ d.onclose=()=>{if(!d.open)res(null)};d.showModal();const f=$('#dlgB input');if(f){f.focus();f.select?.()}})}
 
 /* ---------- géométrie ---------- */
 const sArea=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
@@ -264,7 +266,7 @@ if(Tx&&g.closed&&(o.noms!==false||o.surf!==false)){const c=centroid(g.wp);let t=
 function roomsSVG(list,f,extra=''){return['fill','main'].map(L=>list.map(p=>roomSVG(p,{...f(p),layer:L})).join('')).join('')+extra+list.map(p=>roomSVG(p,{...f(p),layer:'text'})).join('')}
 
 /* ---------- onglets ---------- */
-function go(t){tab=t;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));render()}
+function go(t){if(t!=='ass'&&typeof v3!=='undefined'&&v3){stop3d();$('#v3').hidden=true}tab=t;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('main section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));render()}
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function render(){const d=D();$('#dosName').textContent=d?d.nom:'Aucun dossier ouvert';
  if(tab==='dos')renderDos();if(tab==='rel')renderRel();if(tab==='ass')renderAss();if(tab==='exp')renderExp()}
@@ -294,13 +296,18 @@ function renderRel(){const d=D();$('#relEmpty').hidden=!!d;$('#relBody').hidden=
  $('#drawBar').hidden=drawPts==null;
  drawSk();kpis();murTable();diagTable();ouvList();turnUI()}
 const nextEst=p=>p.murs.findIndex(m=>m.est);
-function turnUI(){const p=R();if(!p)return;const k=nextEst(p);$('.turns').style.display=k>=0?'none':'';
- if(k>=0){$('#dirTxt').textContent='Prochaine cote :';$('#turnLbl').textContent=`mur ${k+1} (dessiné ≈ ${fmt(geom(p).walls[k]?.len)} m)`;$('#add').textContent='Coter le mur '+(k+1)}
+let act=null,actRoom=null;
+function tgt(p){if(actRoom!==p.id)act=null;if(act!=null&&act<p.murs.length)return act;return nextEst(p)}
+function nextAfter(p,k,wasEst){const n=p.murs.length;for(let j=1;j<n;j++){const i=(k+j)%n;if(p.murs[i].est)return i}return !wasEst&&k+1<n?k+1:null}
+function setAct(p,i){act=i;actRoom=p.id;$$('#murs tr[data-r]').forEach(r=>r.classList.toggle('nx',+r.dataset.r===tgt(p)));drawSk();turnUI()}
+function turnUI(){const p=R();if(!p)return;const k=tgt(p);$('.turns').style.display=k>=0?'none':'';
+ if(k>=0){$('#dirTxt').textContent='Prochaine cote :';$('#turnLbl').textContent=`mur ${k+1} (${p.murs[k].est?'dessiné ≈ ':'actuel '}${fmt(geom(p).walls[k]?.len)} m)`;$('#add').textContent='Coter le mur '+(k+1)}
  else{$('#dirTxt').textContent='Direction du prochain mur :';$('#add').textContent='Ajouter le mur';$('#turnLbl').textContent=!p.murs.length?'départ (premier mur)':turn===90?'à droite (90°)':turn===-90?'à gauche (90°)':(turn>0?'droite ':'gauche ')+Math.abs(turn)+'°'}
  $$('.turns button').forEach(b=>b.classList.toggle('on',b.dataset.t==String(turn)||(b.dataset.t==='x'&&Math.abs(turn)!==90)))}
 $$('.turns button').forEach(b=>b.onclick=async()=>{if(b.dataset.t==='x'){const r=await ask('Angle du prochain mur',`<label>Rotation en degrés (+ = droite, − = gauche)<input name="a" inputmode="decimal" value="45"></label>`,[{l:'Annuler',c:'sec'},{l:'Valider',v:1}]);if(!r)return;const a=num(r.vals.a);if(!isFinite(a))return;turn=a}else turn=+b.dataset.t;turnUI();drawSk();$('#len').focus()});
-function addWall(){const p=R();const l=num($('#len').value);if(!p||!(l>0)){toast('Saisissez une longueur');return}const v=Math.round(l*1000)/1000,k=nextEst(p);
- if(k>=0){p.murs[k].l=v;p.murs[k].est=false;toast('Mur '+(k+1)+' : '+fmt(l,3)+' m')}else{p.murs.push({l:v,t:p.murs.length?turn:0});toast('Mur '+p.murs.length+' : '+fmt(l,3)+' m')}
+let goNext=false;
+function addWall(){const p=R();const l=num($('#len').value);if(!p||!(l>0)){toast('Saisissez une longueur');return}const v=Math.round(l*1000)/1000,k=tgt(p);
+ if(k>=0){const we=!!p.murs[k].est;p.murs[k].l=v;p.murs[k].est=false;act=nextAfter(p,k,we);actRoom=p.id;toast('Mur '+(k+1)+' : '+fmt(l,3)+' m'+(act!=null?' → mur '+(act+1):''))}else{p.murs.push({l:v,t:p.murs.length?turn:0});toast('Mur '+p.murs.length+' : '+fmt(l,3)+' m')}
  $('#len').value='';save();renderRel()}
 $('#add').onclick=addWall;
 $('#len').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addWall()}});
@@ -313,11 +320,12 @@ function kpis(){const p=R();if(!p)return;const g=geom(p);$('#kS').textContent=g.
  const ne=p.murs.filter(m=>m.est).length;let f='–',bad=false;
  if(g.tri==='ok')f='triangulée';else if(ne){f=ne+' mur(s) à coter';bad=true}else if(p.murs.length>=3){if(!g.calc)f='écart '+Math.round(g.gap*100)+' cm';else{f='dernier mur calculé : '+fmt(g.walls[g.walls.length-1].len)+' m';bad=true}}
  $('#kF').textContent=f;$('#kFbox').classList.toggle('bad',bad)}
-function murTable(){const p=R(),g=geom(p),k=nextEst(p);
- let h=p.murs.map((m,i)=>{const est=m.est,ph=est?'≈ '+fmt(g.walls[i]?.len):'';return`<tr class="${i===k?'nx':est?'est':''}"><td><b>${i+1}</b>${p.tri?` <span class="muted">${L8(i)}→${L8(i+1===p.murs.length?0:i+1)}</span>`:''}</td><td>${i?`<input data-mt="${i}" inputmode="decimal" value="${m.t}">`:'<span class="muted">départ</span>'}</td><td><input class="len" data-ml="${i}" inputmode="decimal" value="${est?'':String(m.l).replace('.',',')}" placeholder="${ph}"></td><td><button class="b warn sm" data-mx="${i}" type="button" aria-label="Supprimer le mur ${i+1}">✕</button></td></tr>`}).join('');
+function murTable(){const p=R(),g=geom(p),k=tgt(p);
+ let h=p.murs.map((m,i)=>{const est=m.est,ph=est?'≈ '+fmt(g.walls[i]?.len):'';return`<tr data-r="${i}" class="${i===k?'nx':est?'est':''}"><td><b>${i+1}</b>${p.tri?` <span class="muted">${L8(i)}→${L8(i+1===p.murs.length?0:i+1)}</span>`:''}</td><td>${i?`<input data-mt="${i}" inputmode="decimal" value="${m.t}">`:'<span class="muted">départ</span>'}</td><td><input class="len" data-ml="${i}" inputmode="decimal" value="${est?'':String(m.l).replace('.',',')}" placeholder="${ph}"></td><td><button class="b warn sm" data-mx="${i}" type="button" aria-label="Supprimer le mur ${i+1}">✕</button></td></tr>`}).join('');
  if(g.calc&&!g.lastEst)h+=`<tr><td><b style="color:var(--acc)">${g.walls.length}</b></td><td colspan="3" style="color:var(--acc)">calculé (fermeture) : ${fmt(g.walls[g.walls.length-1].len)} m</td></tr>`;
  $('#murs').innerHTML=h||'<tr><td colspan="4" class="muted">Aucun mur. Dessinez la pièce, ou mesurez directement le premier mur.</td></tr>';
- $$('[data-ml]').forEach(i=>i.onchange=()=>{const v=num(i.value);if(v>0){const m=p.murs[+i.dataset.ml];m.l=v;m.est=false;save();renderRel()}});
+ $$('[data-ml]').forEach(i=>{i.onchange=()=>{const v=num(i.value);if(v>0){const ix=+i.dataset.ml,m=p.murs[ix],we=!!m.est;m.l=v;m.est=false;act=nextAfter(p,ix,we);actRoom=p.id;save();renderRel();if(goNext&&act!=null)$('[data-ml="'+act+'"]')?.focus()}goNext=false};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();goNext=true;i.blur()}};i.onfocus=()=>{setAct(p,+i.dataset.ml);i.select()}});
+ $$('#murs tr[data-r]').forEach(r=>r.onclick=e=>{if(e.target.closest('button,input'))return;setAct(p,+r.dataset.r)});
  $$('[data-mt]').forEach(i=>i.onchange=()=>{const v=num(i.value);if(isFinite(v)){p.murs[+i.dataset.mt].t=v;save();renderRel()}});
  $$('[data-mx]').forEach(b=>b.onclick=()=>{p.murs.splice(+b.dataset.mx,1);if(p.murs[0])p.murs[0].t=0;p.ouv=p.ouv.filter(o=>o.w<geom(p).walls.length);p.diag={};save();renderRel()})}
 function diagTable(){const p=R(),el=$('#diags');if(!p.tri){el.innerHTML='';return}const n=p.murs.length,g=geom(p);
@@ -341,7 +349,10 @@ function finishDraw(){const P=drawPts;if(!P||P.length<3){toast('Il faut au moins
  p.murs=P.map((A,i)=>{const B=P[(i+1)%n],l=Math.round(Math.hypot(B[0]-A[0],B[1]-A[1])*100)/100;let t=0;if(i){t=hd(i)-hd(i-1);t=((t%360)+540)%360-180;t=Math.round(t)}return{l,t,est:true,l0:l}});
  p.a0=Math.round(hd(0));p.ouv=[];p.diag={};drawPts=null;save();renderRel();toast('Pièce dessinée : mesurez le mur 1');$('#len').focus()}
 let skView=null;
-$('#sk').addEventListener('pointerdown',e=>{if(drawPts==null||!skView)return;e.preventDefault();const r=$('#sk').getBoundingClientRect(),f=skView.w/r.width;let x=skView.x+(e.clientX-r.left)*f,y=skView.y+(e.clientY-r.top)*f;
+$('#sk').addEventListener('pointerdown',e=>{
+ if(drawPts==null){const p=R(),svg=$('#sk'),vb=svg.viewBox.baseVal;if(!p||!vb||!vb.width)return;const r=svg.getBoundingClientRect(),f=vb.width/r.width,w=[vb.x+(e.clientX-r.left)*f,vb.y+(e.clientY-r.top)*f];
+  const g=geom(p);let bi=-1,bd=vb.width/12;g.walls.forEach((x,i)=>{const d=ptSeg(w,x.a,x.b);if(d<bd&&i<p.murs.length){bd=d;bi=i}});if(bi>=0){setAct(p,bi);toast('Mur '+(bi+1)+' sélectionné : mesurez')}return}
+ if(!skView)return;e.preventDefault();const r=$('#sk').getBoundingClientRect(),f=skView.w/r.width;let x=skView.x+(e.clientX-r.left)*f,y=skView.y+(e.clientY-r.top)*f;
  const G=0.25;x=Math.round(x/G)*G;y=Math.round(y/G)*G;
  if(drawPts.length>=3&&Math.hypot(x-drawPts[0][0],y-drawPts[0][1])<0.5){finishDraw();return}
  const q=drawPts[drawPts.length-1];if(q){const dx=x-q[0],dy=y-q[1];if(Math.abs(dx)<Math.abs(dy)*0.2)x=q[0];else if(Math.abs(dy)<Math.abs(dx)*0.2)y=q[1];if(Math.hypot(x-q[0],y-q[1])<0.2)return}
@@ -354,7 +365,7 @@ function drawSk(){const p=R(),svg=$('#sk');if(!p)return;
   drawPts.forEach((q,i)=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${i?0.09:0.18}" fill="${i?'#1F2937':'#3D7A5C'}"/>`);
   if(!drawPts.length)s+=`<text x="${w/2-1}" y="${h/2-1}" font-size="0.35" text-anchor="middle" fill="#6b7280">Touchez le premier coin</text>`;
   svg.innerHTML=s;return}
- skView=null;const q={...p,x:0,y:0,r:0,m:false};const g=geom(q),k0=nextEst(p);
+ skView=null;const q={...p,x:0,y:0,r:0,m:false};const g=geom(q),k0=tgt(p);
  const pts=g.pts;let b={x0:0,y0:0,x1:0,y1:0};pts.forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
  const end=pts[pts.length-1],h=p.murs.length?g.head+turn*RAD:(p.a0||0)*RAD,nx=[end[0]+Math.cos(h)*0.9,end[1]+Math.sin(h)*0.9];[nx].forEach(v=>{b.x0=Math.min(b.x0,v[0]);b.y0=Math.min(b.y0,v[1]);b.x1=Math.max(b.x1,v[0]);b.y1=Math.max(b.y1,v[1])});
  const v=fitBox(b,svg,1.2,4);svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);const k=Math.max(1,v.w/9);
@@ -380,9 +391,10 @@ $('#addOuv').onclick=async()=>{const p=R(),g=geom(p);if(!g.walls.length){toast('
 /* ---------- Bluetooth Disto ---------- */
 let lastFocus=null;document.addEventListener('focusin',e=>{if(e.target.matches('input.len')){lastFocus=e.target;$$('input.len.hot').forEach(i=>i.classList.remove('hot'));e.target.classList.add('hot')}});
 function onMeasure(m){m=Math.round(m*1000)/1000;navigator.vibrate?.(40);
- const dlgOpen=$('#dlg').open;let t=lastFocus&&document.body.contains(lastFocus)&&(!dlgOpen||$('#dlg').contains(lastFocus))?lastFocus:null;
- if(dlgOpen&&!t){t=$('#dlgB input.len');}
- if(!t&&tab==='rel')t=$('#len');
+ const dlgOpen=$('#dlg').open,ae=document.activeElement;let t=null;
+ if(dlgOpen)t=lastFocus&&$('#dlg').contains(lastFocus)?lastFocus:$('#dlgB input.len');
+ else if(tab==='rel')t=ae&&ae.matches?.('input.len')&&!ae.dataset.ml?ae:$('#len');
+ else if(lastFocus&&document.body.contains(lastFocus)&&lastFocus.offsetParent)t=lastFocus;
  if(!t){toast('Mesure reçue : '+fmt(m,3)+' m (aucun champ actif)');return}
  t.value=fmt(m,3);t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));
  if(t.id==='len'&&$('#auto').checked)addWall();else toast('Mesure : '+fmt(m,3)+' m');
@@ -412,7 +424,7 @@ function renderAss(){const d=D();const ok=d&&d.pieces.some(p=>geom(p).closed);$(
  if(d.ep)$('#ep').value=d.ep;
  let placed=false;levelRooms(aNiv).forEach(p=>{if(p.x==null){place(p);placed=true}});if(placed)save();
  if(!cam)fit();drawEd();selUI()}
-$('#aNiv').onchange=e=>{aNiv=e.target.value;sel=null;cam=null;endAcc();renderAss()};
+$('#aNiv').onchange=e=>{aNiv=e.target.value;if(v3)setTimeout(show3d,0);sel=null;cam=null;endAcc();renderAss()};
 $('#ep').onchange=e=>{D().ep=e.target.value;save();if(acc?.q)accoler()};
 function fit(){const b=bounds(levelRooms(aNiv));const r=ed.getBoundingClientRect();const v=fitBox(b,ed,1,6);cam={x:v.x,y:v.y,w:v.w}}
 $('#aFit').onclick=()=>{fit();drawEd()};
@@ -467,7 +479,7 @@ ed.addEventListener('wheel',e=>{e.preventDefault();const w=toWorld(e.clientX,e.c
 window.addEventListener('resize',()=>{if(tab==='ass')drawEd();if(tab==='rel')drawSk()});
 const selP=()=>levelRooms(aNiv).find(x=>x.id===sel);
 function selUI(){const p=selP();$('#aSel').textContent=p?`${p.nom} (${fmt(surfRet(p))} m², rotation ${fmt(((p.r%360)+360)%360,0)}°${p.m?', miroir':''})`:'aucune';
- $$('#aTools button').forEach(b=>{if(b.id!=='aFit')b.disabled=!p||mode!=='sel'});
+ $$('#aTools button').forEach(b=>{if(b.id!=='aFit'&&b.id!=='a3d')b.disabled=!p||mode!=='sel'});
  const H=$('#aHint');H.classList.toggle('acc',mode!=='sel');
  H.textContent=mode==='a1'?`Touchez le mur de « ${p?.nom} » à accoler.`:mode==='a2'?'Touchez maintenant le mur de la pièce voisine contre lequel la placer.':mode==='adj'?'Pièce accolée. Ajustez l\'alignement si besoin, puis Terminer.':'Touchez une pièce pour la sélectionner, faites-la glisser pour la déplacer. Pincez ou molette pour zoomer.';
  $('#accPanel').hidden=mode==='sel';$('#accTxt').textContent=mode==='adj'?`« ${acc.p.nom} » contre « ${acc.q.nom} »`:'Accoler : choisissez les deux murs';
@@ -488,6 +500,51 @@ $('#accOff').addEventListener('input',()=>{if(mode==='adj')accoler()});
 function endAcc(){mode='sel';acc=null}
 $('#accOk').onclick=()=>{accBak=null;endAcc();selUI();drawEd()};
 $('#accCancel').onclick=()=>{if(accBak){const p=D().pieces.find(x=>x.id===accBak.id);if(p){p.x=accBak.x;p.y=accBak.y;p.r=accBak.r;save()}}accBak=null;endAcc();selUI();drawEd()};
+
+/* ---------- vue 3D ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)})}
+let v3=null;
+function wallCuts(rooms){// ouvertures propres + reprises de la pièce voisine, par pièce et par mur
+ const G=rooms.map(p=>({p,g:wgeom(p)})),cuts=new Map();const add=(p,i,c)=>{const k=p.id+'|'+i;if(!cuts.has(k))cuts.set(k,[]);cuts.get(k).push(c)};
+ G.forEach(A=>(A.p.ouv||[]).forEach(op=>{const wa=A.g.ww[op.w];if(!wa)return;const o1=num(op.o)||0,l=num(op.l)||0.8,c={type:op.type,h:num(op.h)};add(A.p,op.w,{...c,s0:o1,s1:o1+l});
+  const u=unit(sub(wa.b,wa.a)),nA=inward(A.g,wa),P1=[wa.a[0]+u[0]*o1,wa.a[1]+u[1]*o1],P2=[P1[0]+u[0]*l,P1[1]+u[1]*l];
+  G.forEach(B=>{if(B===A)return;B.g.ww.forEach(wb=>{const ub=unit(sub(wb.b,wb.a));if(Math.abs(ub[0]*u[1]-ub[1]*u[0])>0.03)return;const nB=inward(B.g,wb);if(dot(nA,nB)>-0.9)return;const d=dot(sub(P1,wb.a),nB);if(d>-0.005||d<-0.6)return;
+   const pr=v=>dot(sub(v,wb.a),ub),s0=Math.max(0,Math.min(pr(P1),pr(P2))),s1=Math.min(wb.len,Math.max(pr(P1),pr(P2)));if(s1-s0<0.05)return;
+   if((B.p.ouv||[]).some(ob=>ob.w===wb.i&&Math.min((num(ob.o)||0)+(num(ob.l)||0),s1)-Math.max(num(ob.o)||0,s0)>0.05))return;add(B.p,wb.i,{...c,s0,s1})})})}));
+ return cuts}
+async function show3d(){const box=$('#v3');box.hidden=false;box.scrollIntoView({block:'start',behavior:'smooth'});
+ if(!window.THREE||!window.THREE.OrbitControls){$('#v3msg').textContent='Chargement…';try{if(!window.THREE)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!THREE.OrbitControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')}catch(e){$('#v3msg').textContent='3D indisponible : il faut une connexion internet la première fois.';return}}
+ $('#v3msg').textContent='';stop3d();
+ const el=$('#v3c'),W=el.clientWidth||600,H=el.clientHeight||400,T=THREE;
+ const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(W,H);el.innerHTML='';el.appendChild(ren.domElement);
+ const sc=new T.Scene();sc.background=new T.Color(0xeef1f4);sc.add(new T.HemisphereLight(0xffffff,0x9aa3ad,0.95));const dl=new T.DirectionalLight(0xffffff,0.55);dl.position.set(8,18,6);sc.add(dl);
+ const rooms=levelRooms(aNiv),b=bounds(rooms),cx=(b.x0+b.x1)/2,cz=(b.y0+b.y1)/2,e=(num($('#ep').value)||10)/100,t=Math.max(0.05,e/2);
+ const wallM=new T.MeshLambertMaterial({color:0xece7de}),glassM=new T.MeshLambertMaterial({color:0x8fb8de,transparent:true,opacity:0.45}),pal=[0xa9d3bb,0xf0cf9a,0xaec4e8,0xeab3a8,0xc9b6e2,0xcfdc9e];
+ const cuts=wallCuts(rooms);
+ const slab=(w,u,no,x0,x1,y0,y1,th,m)=>{if(x1-x0<0.005||y1-y0<0.005)return;const c=(x0+x1)/2,g=new T.BoxGeometry(x1-x0,y1-y0,th),me=new T.Mesh(g,m);
+  me.position.set(w.a[0]+u[0]*c+no[0]*th/2-cx,(y0+y1)/2,w.a[1]+u[1]*c+no[1]*th/2-cz);me.rotation.y=-Math.atan2(u[1],u[0]);sc.add(me)};
+ rooms.forEach((p,ri)=>{const g=wgeom(p),Hh=num(p.hsp)>0?num(p.hsp):2.5;
+  const sh=new T.Shape(g.wp.map(q=>new T.Vector2(q[0]-cx,q[1]-cz))),fl=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color:pal[ri%pal.length],side:T.DoubleSide}));fl.rotation.x=Math.PI/2;sc.add(fl);
+  g.ww.forEach(w=>{const u=unit(sub(w.b,w.a)),ni=inward(g,w),no=[-ni[0],-ni[1]];const C=(cuts.get(p.id+'|'+w.i)||[]).map(c=>({...c,s0:Math.max(0,c.s0),s1:Math.min(w.len,c.s1)})).filter(c=>c.s1>c.s0).sort((a,b)=>a.s0-b.s0);
+   let x=0;C.forEach(c=>{slab(w,u,no,x,c.s0,0,Hh,t,wallM);const top=c.type==='fenetre'?Math.min(Hh,2.15):Math.min(Hh,c.h>0?c.h:2.04),bot=c.type==='fenetre'?Math.max(0,top-(c.h>0?c.h:1.25)):0;
+    slab(w,u,no,c.s0,c.s1,0,bot,t,wallM);slab(w,u,no,c.s0,c.s1,top,Hh,t,wallM);if(c.type==='fenetre')slab(w,u,no,c.s0,c.s1,bot,top,0.02,glassM);x=Math.max(x,c.s1)});
+   slab(w,u,no,x,w.len,0,Hh,t,wallM)})});
+ const span=Math.max(b.x1-b.x0,b.y1-b.y0,4),cam=new T.PerspectiveCamera(50,W/H,0.1,1000);cam.position.set(span*0.75,span*1.3,span*1.25);
+ const ctl=new T.OrbitControls(cam,ren.domElement);ctl.target.set(0,0.8,0);ctl.maxPolarAngle=Math.PI/2-0.05;ctl.update();
+ const loop=()=>{if(!v3)return;ctl.update();ren.render(sc,cam);v3.raf=requestAnimationFrame(loop)};v3={ren,raf:0};loop()}
+function stop3d(){if(v3){cancelAnimationFrame(v3.raf);v3.ren.dispose();v3=null}}
+$('#a3d').onclick=show3d;
+$('#v3x').onclick=()=>{stop3d();$('#v3c').innerHTML='';$('#v3').hidden=true};
+
+/* ---------- récupérer des pièces d'un autre dossier ---------- */
+$('#impRooms').onclick=async()=>{const others=db.dossiers.filter(d=>d.id!==cur&&d.pieces.length);if(!others.length){toast('Aucun autre dossier ne contient de pièces');return}
+ const r1=await ask('Récupérer des pièces',`<label>Dossier d'origine<select name="d">${others.map(d=>`<option value="${d.id}">${esc(d.nom)} (${d.pieces.length} pièce(s))</option>`).join('')}</select></label>`,[{l:'Annuler',c:'sec'},{l:'Suivant',v:1}]);if(!r1)return;
+ const src=db.dossiers.find(d=>d.id===r1.vals.d);if(!src)return;
+ const r2=await ask('Pièces à copier',`<div style="display:grid;gap:10px">${src.pieces.map((p,i)=>`<label class="ck"><input type="checkbox" name="p${i}" checked>${esc(p.niv)} · ${esc(p.nom)} (${fmt(surfRet(p))} m²)</label>`).join('')}</div><p class="muted">Les pièces sont copiées avec leurs cotes, menuiseries et leur assemblage. Le dossier d'origine n'est pas modifié.</p>`,[{l:'Annuler',c:'sec'},{l:'Copier',v:1}]);if(!r2)return;
+ const d=D(),copies=src.pieces.filter((p,i)=>r2.vals['p'+i]).map(p=>({...JSON.parse(JSON.stringify(p)),id:uid()}));if(!copies.length)return;
+ [...new Set(copies.map(c=>c.niv||'RDC'))].forEach(niv=>{const placed=copies.filter(c=>(c.niv||'RDC')===niv&&c.x!=null&&geom(c).closed),there=levelRooms(niv).filter(q=>q.x!=null);
+  if(placed.length&&there.length){const bs=bounds(placed),bt=bounds(there),dx=bt.x1+1.5-bs.x0,dy=bt.y0-bs.y0;placed.forEach(c=>{c.x+=dx;c.y+=dy})}});
+ d.pieces.push(...copies);roomId=copies[copies.length-1].id;save();renderRel();toast(copies.length+' pièce(s) récupérée(s)')};
 
 /* ---------- export ---------- */
 function expRooms(n){const d=D();const N=nivs().filter(x=>levelRooms(x).length);const L=n==='*'?N:[n];let out=[],ox=0;
