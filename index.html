@@ -1092,8 +1092,8 @@ function gUI(){const b=$('#gBtn');b.classList.toggle('on',gState==='ok');b.class
   :`<b>Compte : ${esc(gu.email)}</b>${isAdmin()?' <span class="muted">(administrateur)</span>':''}<p class="muted" style="margin:4px 0">${gState==='ok'?`Dossiers sauvegardés dans Google Drive${gLast?' · dernière synchro à '+new Date(gLast).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.`:gState==='err'?'Erreur de synchronisation : les dossiers restent sur l\'appareil, réessayez.':'Session expirée : reconnectez-vous pour reprendre la sauvegarde (les dossiers restent sur l\'appareil en attendant).'}</p><div class="row"><button class="b sec sm" id="gSync" type="button">${gState==='ok'?'Synchroniser':'Se reconnecter'}</button><button class="b sec sm" id="gOut" type="button">Se déconnecter</button></div>`;
  $('#gIn')&&($('#gIn').onclick=gLogin);$('#gSync')&&($('#gSync').onclick=()=>gState==='ok'?cloudSync():gLogin());$('#gOut')&&($('#gOut').onclick=gLogout)}
 $('#gBtn').onclick=()=>{if(!gu||gState!=='ok')gLogin();else go('dos')};
-async function gLogin(){if(!GCID){await ask('Connexion pas encore activée',`<p>La clé de connexion Google Ritmodiag n'est pas encore installée dans l'appli. L'appli fonctionne normalement : vos dossiers restent sur cet appareil.</p>`,[{l:'Compris',v:1}]);return}
- gState='busy';gUI();try{if(!window.google?.accounts?.oauth2)await loadScript('https://accounts.google.com/gsi/client');}catch(e){gState=gu?'exp':'off';gUI();toast('Connexion impossible : pas de réseau');return}
+async function gLogin(silent){if(!GCID){if(!silent)await ask('Connexion pas encore activée',`<p>La clé de connexion Google Ritmodiag n'est pas encore installée dans l'appli. L'appli fonctionne normalement : vos dossiers restent sur cet appareil.</p>`,[{l:'Compris',v:1}]);return}
+ if(!silent){gState='busy';gUI()}try{if(!window.google?.accounts?.oauth2)await loadScript('https://accounts.google.com/gsi/client');}catch(e){if(!silent){gState=gu?'exp':'off';gUI();toast('Connexion impossible : pas de réseau')}return}
  if(!gTC)gTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/drive openid email profile',hd:HD,login_hint:gu?.email||'',callback:async r=>{if(r.error){gState=gu?'exp':'off';gUI();return}gTok=r.access_token;gExp=Date.now()+(r.expires_in-60)*1000;
   try{const me=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+gTok}})).json();
    if(!/@ritmodiag\.com$/i.test(me.email||'')){gTok=null;gState='off';gUI();await ask('Compte non autorisé',`<p>Utilisez votre compte <b>@ritmodiag.com</b> (compte utilisé : ${esc(me.email||'?')}).</p>`,[{l:'Compris',v:1}]);return}
@@ -1114,6 +1114,7 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 async function cloudSync(first){if(gState!=='ok'||gBusy)return;gBusy=true;gUI();
  try{const fid=await gFolder(),L=await gq(`'${fid}' in parents and trashed=false`);let ch=0;
   for(const f of L){const did=f.appProperties?.did,rm=+(f.appProperties?.maj||0);if(!did)continue;let d=db.dossiers.find(x=>x.id===did);
+   if(d&&rm>(d.maj||0)&&gEditing())continue;
    if(!d||rm>(d.maj||0)){const j=await(await gf(API+`files/${f.id}?alt=media`)).json();j.fid=f.id;j.sync=rm;j.maj=rm;if(d)Object.keys(d).forEach(k=>delete d[k]),Object.assign(d,j);else db.dossiers.push(j);ch++}
    else if(!d.fid)d.fid=f.id}
   for(const d of db.dossiers){if(d.owner&&d.owner!==gu.email){if(d.fid&&(d.maj||0)>(d.sync||0))await gPut(d);continue}if(!d.fid||(d.maj||0)>(d.sync||0))await gPut(d,fid)}
@@ -1130,6 +1131,12 @@ function renderAdmin(){const el=$('#adminBox');if(!el)return;if(!isAdmin()||!gAd
  $$('[data-ao]').forEach(b=>b.onclick=async()=>{const[ui,fi]=b.dataset.ao.split(':').map(Number),u=gAdmin[ui],f=u.files[fi];try{const j=await(await gf(API+`files/${f.id}?alt=media`)).json();
   j.fid=f.id;j.owner=u.email;j.sync=+(f.appProperties?.maj||0);j.maj=j.sync;const i=db.dossiers.findIndex(x=>x.id===j.id);if(i>=0)db.dossiers[i]=j;else db.dossiers.push(j);cur=j.id;roomId=j.pieces[0]?.id||null;persist();toast('Dossier de '+(u.name||u.email)+' ouvert');go('rel')}catch(e){toast('Ouverture impossible')}})}
 gState=gu?'exp':'off';gUI();
+/* synchro quasi temps réel : relève toutes les 15 s, au retour sur l'onglet / du réseau, et renouvellement discret du jeton Google (il expire au bout d'1 h) */
+let gRen=0;
+const gEditing=()=>{const a=document.activeElement;return !!($('#dlg')?.open||zDrag||oDrag||arcDrag||skG?.moved||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))};
+const gRenew=g=>{if(!gu||!GCID||gState==='busy'||gBusy)return;const n=Date.now();if(n-gRen<(g?20000:45000))return;gRen=n;gLogin(true)};
+const gWake=()=>{if(document.hidden||VIEW||!gu)return;if(gState==='err'&&gTok&&Date.now()<gExp)gState='ok';if(gState==='ok'){if(Date.now()>gExp-240000)gRenew();cloudSync()}else gRenew()};
+if(!VIEW){if(gu)setTimeout(()=>gLogin(true),600);setInterval(gWake,15000);document.addEventListener('visibilitychange',gWake);addEventListener('focus',gWake);addEventListener('online',gWake);document.addEventListener('pointerdown',()=>{if(gState==='exp')gRenew(true)},true)}
 /* ---------- Bluetooth Disto ---------- */
 document.addEventListener('focusin',e=>{if(e.target.matches?.('[data-dl]'))drawSk()});document.addEventListener('focusout',e=>{if(e.target.matches?.('[data-dl]'))setTimeout(drawSk,0)});
 $('#dlgB').addEventListener('change',e=>{if(e.target.name==='w'||e.target.name==='w2'||e.target.name==='type')setTimeout(dlgHlUpd,0)});$('#dlg').addEventListener('close',()=>setTimeout(dlgHlUpd,0));
