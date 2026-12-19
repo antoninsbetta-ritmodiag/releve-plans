@@ -170,12 +170,13 @@ body.view #t-rel input,body.view #t-rel select,body.view #t-ass input,body.view 
 <main>
 
 <section id="t-dos" class="on">
-  <div class="dhead"><h2>Mes dossiers</h2><button class="b" id="nNew" type="button">+ Nouveau dossier</button></div>
+  <div class="dhead"><h2>Dossiers</h2><button class="b" id="nNew" type="button">+ Nouveau dossier</button></div>
   <div id="nForm" class="card" hidden>
     <h3 style="margin-top:0">Nouveau dossier</h3>
     <div class="grid"><label>Nom ou n° de mission<input id="nNom" placeholder="ex. 2026-1234 Dupont"></label><label>Adresse<input id="nAdr" placeholder="facultatif"></label><label>Hauteur sous plafond habituelle (m)<input id="nHsp" class="len" inputmode="decimal" placeholder="ex. 2,50"></label><label>Type de bien<select id="nBien"><option value="">Choisir…</option><option value="maison">Maison</option><option value="appart">Appartement</option></select></label></div>
     <div class="row"><button class="b" id="nCreate" type="button">Créer et relever la 1re pièce</button><button class="b sec" id="nCancel" type="button">Annuler</button></div>
   </div>
+  <div id="dosBar"></div>
   <div id="dosList"></div>
   <div id="cloudBox" class="card"></div>
   <div id="adminBox"></div>
@@ -610,8 +611,19 @@ function render(){const d=D();if(d&&UND.id!==cur)undoTrack();$('#dosName').textC
  if(tab==='dos')renderDos();if(tab==='rel')renderRel();if(tab==='ass')renderAss();if(tab==='exp')renderExp();if(tab==='lic')renderLic()}
 
 /* ---------- dossiers ---------- */
-function renderDos(){gUI();renderAdmin();const L=[...db.dossiers].sort((a,b)=>(b.maj||0)-(a.maj||0));
- $('#dosList').innerHTML=L.length?L.map(d=>{const S=d.pieces.reduce((s,p)=>s+((TYPES[p.type]||TYPES.vie)[2]?surfRet(p):0),0);return`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b>${d.owner&&d.owner!==gu?.email?` <span class="muted">· dossier de ${esc(d.owner)}</span>`:''}<div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m² habitables<br>${d.cree?'créé le '+dh(d.cree)+' · ':''}modifié le ${dh(d.maj||Date.now())}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b sec sm" data-ren="${d.id}" type="button">Renommer</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):`<div class="card welcome"><b>Bienvenue !</b> L'appli se suit en 4 étapes :<ol><li><b>Dossier</b> : un par mission.</li><li><b>Pièces</b> : dessinez chaque pièce au doigt, puis mesurez ses murs au Disto.</li><li><b>Plan</b> : assemblez les pièces entre elles.</li><li><b>Export</b> : copiez le plan et les surfaces dans Liciel.</li></ol><button class="b" type="button" data-nnew="1">+ Créer mon premier dossier</button></div>`;
+let dosF={u:'all',q:''};try{Object.assign(dosF,JSON.parse(localStorage.getItem('releve-plans.dosf')||'{}'))}catch(e){}
+const dosMine=d=>!d.owner||d.owner===gu?.email,dosUk=d=>dosMine(d)?'me':d.owner,dosUN=e=>e==='me'?'Mes dossiers':((gAdmin||[]).find(x=>x.email===e)?.name||(e||'').split('@')[0]);
+const dosUsers=()=>{const m=new Set();db.dossiers.forEach(d=>{if(!dosMine(d))m.add(d.owner)});(gAdmin||[]).forEach(u=>m.add(u.email));return[...m].sort((a,b)=>dosUN(a).localeCompare(dosUN(b),'fr'))};
+function dosBarFill(){const el=$('#dosBar');if(!el)return;const U=dosUsers();if(dosF.u!=='all'&&dosF.u!=='me'&&!U.includes(dosF.u))dosF.u='all';
+ const opts=`<option value="all">Tous les utilisateurs</option><option value="me">Mes dossiers</option>`+U.map(e=>`<option value="${esc(e)}">${esc(dosUN(e))}${dosUN(e)!==e?' · '+esc(e):''}</option>`).join('');
+ if(!$('#dosUser')){el.innerHTML=`<div class="row" style="margin:8px 0;align-items:flex-end"><label style="flex:1;min-width:150px">Utilisateur<select id="dosUser"></select></label><label style="flex:2;min-width:150px">Rechercher<input id="dosQ" type="search" placeholder="n° de mission, adresse…" value="${esc(dosF.q)}"></label></div>`;
+  const sv=()=>{try{localStorage.setItem('releve-plans.dosf',JSON.stringify(dosF))}catch(e){}};
+  $('#dosUser').onchange=e=>{dosF.u=e.target.value;sv();renderDos()};$('#dosQ').oninput=e=>{dosF.q=e.target.value;sv();renderDos()}}
+ const sl=$('#dosUser');sl.innerHTML=opts;sl.value=dosF.u}
+function dosFilter(A){const q=dosF.q.trim().toLowerCase();let L=A.filter(d=>(dosF.u==='all'||dosUk(d)===dosF.u)&&(!q||((d.nom||'')+' '+(d.adr||'')).toLowerCase().includes(q)));
+ if(dosF.u==='all')L=L.map((d,i)=>[d,i]).sort((a,b)=>{const ka=dosUk(a[0]),kb=dosUk(b[0]);return ka===kb?a[1]-b[1]:ka==='me'?-1:kb==='me'?1:dosUN(ka).localeCompare(dosUN(kb),'fr')}).map(x=>x[0]);return L}
+function renderDos(){gUI();dosBarFill();renderAdmin();const all=[...db.dossiers].sort((a,b)=>(b.maj||0)-(a.maj||0)),L=dosFilter(all),multi=new Set(all.map(dosUk)).size>1;let lastG=null;
+ $('#dosList').innerHTML=L.length?L.map(d=>{const gk=dosUk(d),H=(dosF.u==='all'&&multi&&gk!==lastG)?(lastG=gk,`<h3 style="margin:14px 0 4px">${esc(dosUN(gk))} <span class="muted">(${L.filter(x=>dosUk(x)===gk).length})</span></h3>`):'';const S=d.pieces.reduce((s,p)=>s+((TYPES[p.type]||TYPES.vie)[2]?surfRet(p):0),0);return H+`<div class="card dos${d.id===cur?' cur':''}"><div><b>${esc(d.nom)}</b>${d.owner&&d.owner!==gu?.email?` <span class="muted">· dossier de ${esc(d.owner)}</span>`:''}<div class="muted">${esc(d.adr||'')} ${d.pieces.length} pièce(s) · ${fmt(S)} m² habitables<br>${d.cree?'créé le '+dh(d.cree)+' · ':''}modifié le ${dh(d.maj||Date.now())}</div></div><div class="row"><button class="b sm" data-open="${d.id}" type="button">Ouvrir</button><button class="b sec sm" data-ren="${d.id}" type="button">Renommer</button><button class="b warn sm" data-del="${d.id}" type="button">Supprimer</button></div></div>`}).join(''):(all.length?`<div class="card muted">Aucun dossier ne correspond à ce filtre.</div>`:`<div class="card welcome"><b>Bienvenue !</b> L'appli se suit en 4 étapes :<ol><li><b>Dossier</b> : un par mission.</li><li><b>Pièces</b> : dessinez chaque pièce au doigt, puis mesurez ses murs au Disto.</li><li><b>Plan</b> : assemblez les pièces entre elles.</li><li><b>Export</b> : copiez le plan et les surfaces dans Liciel.</li></ol><button class="b" type="button" data-nnew="1">+ Créer mon premier dossier</button></div>`);
  $$('[data-nnew]').forEach(b=>b.onclick=()=>$('#nNew').click());$('#helpTxt').innerHTML=HELP;
  $$('[data-open]').forEach(b=>b.onclick=()=>{cur=b.dataset.open;roomId=D().pieces[0]?.id||null;sel=null;save();go('rel')});
  $$('[data-ren]').forEach(b=>b.onclick=()=>renDos(db.dossiers.find(x=>x.id===b.dataset.ren)));
@@ -1125,9 +1137,9 @@ async function cloudTrash(d){if(gState!=='ok'||!d.fid||(d.owner&&d.owner!==gu.em
 /* administration : dossiers des autres utilisateurs (dossiers Drive partagés avec l'admin) */
 async function loadAdmin(){const F=await gq(`name='${FOLDER}' and mimeType='application/vnd.google-apps.folder' and not 'me' in owners and trashed=false`);const out=[];
  for(const f of F){const o=f.owners?.[0]||{},files=await gq(`'${f.id}' in parents and trashed=false`);out.push({email:o.emailAddress||'?',name:o.displayName||'',files:files.filter(x=>x.appProperties?.did)})}
- gAdmin=out;renderAdmin()}
-function renderAdmin(){const el=$('#adminBox');if(!el)return;if(!isAdmin()||!gAdmin){el.innerHTML='';return}
- el.innerHTML=`<h2>Dossiers des utilisateurs</h2>`+(gAdmin.length?gAdmin.map((u,ui)=>`<div class="card"><b>${esc(u.name||u.email)}</b> <span class="muted">${esc(u.email)} · ${u.files.length} dossier(s)</span>${u.files.map((f,fi)=>`<div class="ouv"><span>${esc(f.name.replace(/ \([^)]*\)\.json$/,''))} <span class="muted">· modifié le ${dh(f.modifiedTime)}</span></span><button class="b sm" data-ao="${ui}:${fi}" type="button">Ouvrir</button></div>`).join('')}</div>`).join(''):'<p class="muted">Aucun utilisateur n\'a encore sauvegardé de dossier.</p>');
+ gAdmin=out;dosBarFill();renderAdmin()}
+function renderAdmin(){const el=$('#adminBox');if(!el)return;if(!isAdmin()||!gAdmin||dosF.u==='me'){el.innerHTML='';return}
+ el.innerHTML=`<h2>Dossiers des utilisateurs</h2>`+(gAdmin.length?gAdmin.map((u,ui)=>dosF.u!=='all'&&dosF.u!==u.email?'':`<div class="card"><b>${esc(u.name||u.email)}</b> <span class="muted">${esc(u.email)} · ${u.files.length} dossier(s)</span>${u.files.map((f,fi)=>`<div class="ouv"><span>${esc(f.name.replace(/ \([^)]*\)\.json$/,''))} <span class="muted">· modifié le ${dh(f.modifiedTime)}</span></span><button class="b sm" data-ao="${ui}:${fi}" type="button">Ouvrir</button></div>`).join('')}</div>`).join(''):'<p class="muted">Aucun utilisateur n\'a encore sauvegardé de dossier.</p>');
  $$('[data-ao]').forEach(b=>b.onclick=async()=>{const[ui,fi]=b.dataset.ao.split(':').map(Number),u=gAdmin[ui],f=u.files[fi];try{const j=await(await gf(API+`files/${f.id}?alt=media`)).json();
   j.fid=f.id;j.owner=u.email;j.sync=+(f.appProperties?.maj||0);j.maj=j.sync;const i=db.dossiers.findIndex(x=>x.id===j.id);if(i>=0)db.dossiers[i]=j;else db.dossiers.push(j);cur=j.id;roomId=j.pieces[0]?.id||null;persist();toast('Dossier de '+(u.name||u.email)+' ouvert');go('rel')}catch(e){toast('Ouverture impossible')}})}
 gState=gu?'exp':'off';gUI();
